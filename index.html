@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-11-28.8506">
+<meta name="app-version" content="2026-11-29.8507">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -13478,13 +13478,52 @@ function addItem(groupId){
   const now = Date.now();
   const chosenDate = dateEl ? inputValueToDate(dateEl.value, now) : now;
   const newExpenseId = uid();
-  found.node.children.push({id:newExpenseId, type:'expense', name, amount:amt, counted: countedEl.checked, date: chosenDate, createdAt: now, icon});
+  const newExpenseNode = {id:newExpenseId, type:'expense', name, amount:amt, counted: countedEl.checked, date: chosenDate, createdAt: now, icon};
+  found.node.children.push(newExpenseNode);
+  const movedTo = relocateExpenseByDate(currentYear, currentMonth, newExpenseNode, chosenDate);
   save(); renderDetail();
+  if(movedTo){
+    renderMonths();
+    showToast('اتسجّل المصروف في شهر ' + MONTHS[movedTo.m] + ' ' + movedTo.y + ' (حسب التاريخ)', true);
+    return;
+  }
   flashNew(newExpenseId);
   const body = document.getElementById('gbody-'+groupId);
   if(body) body.classList.add('open');
 }
 
+
+// ===== 8507: المصروف يتسجّل في الشهر اللي تاريخه فيه (مش الشهر المفتوح بس) =====
+// بينقل المصروف من (سنة/شهر المصدر) للشهر اللي تاريخه فيه، في نفس المجموعة (بالاسم) وبيعملها لو مش موجودة
+// بيرجع {y,m} لو اتنقل، أو null لو مفيش داعي أو السنة مش متاحة
+function relocateExpenseByDate(srcY, srcM, node, ts){
+  const d = new Date(ts), ty = d.getFullYear(), tm = d.getMonth();
+  if(ty === srcY && tm === srcM) return null;
+  if(!data[ty]) return null;
+  ensureYear(ty);
+  const src = findNode(data[srcY][srcM].groups, node.id);
+  if(!src) return null;
+  // مسار المجموعة الأب بالأسماء
+  let path = [];
+  (function walk(nodes, acc){
+    for(const n of nodes){
+      if(n.type !== 'group') continue;
+      if((n.children || []).some(c => c === node)){ path = acc.concat(n.name); return true; }
+      if(walk(n.children || [], acc.concat(n.name))) return true;
+    }
+    return false;
+  })(data[srcY][srcM].groups, []);
+  if(!path.length) return null;
+  let arr = data[ty][tm].groups, grp = null;
+  path.forEach(function(nm){
+    grp = arr.find(g => g.type === 'group' && g.name === nm);
+    if(!grp){ grp = {id: uid(), type: 'group', name: nm, date: Date.now(), children: []}; arr.push(grp); }
+    arr = grp.children;
+  });
+  src.arr.splice(src.index, 1);
+  grp.children.push(node);
+  return {y: ty, m: tm};
+}
 
 // ===== مجموعة فرعية جديدة =====
 let _newSubgroupParentId = null;
@@ -13827,10 +13866,12 @@ function saveEditItem(){
   if(!found.node.createdAt){ found.node.createdAt = found.node.date || Date.now(); } // توافق مع مصروفات قديمة
   found.node.name = name; found.node.amount = amt; found.node.counted = counted; found.node.edAt = Date.now();
   found.node.icon = iconEl ? iconEl.value : found.node.icon;
-  if(dateEl && dateEl.value){ found.node.date = inputValueToDate(dateEl.value, found.node.date); }
+  let editMoved = null;
+  if(dateEl && dateEl.value){ found.node.date = inputValueToDate(dateEl.value, found.node.date); editMoved = relocateExpenseByDate(currentYear, currentMonth, found.node, found.node.date); }
   save();
   closeEditItem();
   renderDetail();
+  if(editMoved){ renderMonths(); showToast('تم تعديل المصروف واتنقل لشهر ' + MONTHS[editMoved.m] + ' ' + editMoved.y + ' (حسب التاريخ)', true); return; }
   showToast('تم تعديل المصروف', true);
 }
 
