@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-05.8514">
+<meta name="app-version" content="2026-12-05.8515">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -2228,6 +2228,7 @@ html.perf .plus-badge::after{opacity:0 !important;}
 <style id="zpCss">
 .gp-hero.zk{background:linear-gradient(145deg,#ffd45e 0%,#f2a900 48%,#b97800 100%);color:#3b2a00;box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 -8px 0 rgba(0,0,0,.14) inset,0 7px 0 #8a5a00,0 24px 34px -10px rgba(185,120,0,.55);}
 .gp-hero.zk .gp-big{text-shadow:0 3px 0 rgba(255,255,255,.35);}
+#zfMode{width:100%;padding:12px 10px;border-radius:14px;border:0;font:inherit;font-weight:700;background:rgba(255,255,255,.9);color:#222;box-shadow:0 2px 0 rgba(0,0,0,.12) inset;margin-top:4px;}
 .zp-brk{margin:-4px 0 10px;font-size:calc(14px * var(--fs,1));font-weight:700;line-height:1.7;color:#3b2a00;}
 .zp-brk div{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.28);border-radius:10px;padding:3px 10px;margin-top:4px;}
 .zp-brk div b{direction:ltr;}
@@ -4694,6 +4695,7 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
         <div><label for="zfSrc">المصدر</label><input type="text" id="zfSrc" placeholder="مثال: راتب، هدية" autocomplete="off"></div>
         <div><label for="zfAmt">القيمة</label><input type="number" id="zfAmt" placeholder="0" inputmode="decimal" step="any"></div>
       </div>
+      <div style="margin:8px 0 0"><label for="zfMode">🎯 المبلغ يضاف إلى</label><select id="zfMode"><option value="both">٣ — الاستحقاق والرصيد المتاح معًا</option><option value="due">١ — الاستحقاق فقط</option><option value="avail">٢ — الرصيد المتاح فقط</option></select></div>
       <div style="margin:8px 0 10px"><label for="zfNote">📝 ملاحظات</label><input type="text" id="zfNote" placeholder="مثال: زكاة العمل" autocomplete="off"></div>
       <button type="button" class="gp-btn g" onclick="zfAdd()">💳 إضافة للرصيد</button>
       <div class="gp-pct" style="text-align:center;margin-top:8px;color:var(--muted);font-size:12.5px;">أي تحويل للزكاة من «أموالي» أو الدخل العام بيدخل هنا لوحده.</div>
@@ -7462,7 +7464,7 @@ function zmAddedFor(y){
     if('payments' in yr || 'total' in yr){ if(Number(k) === y) s += Number(yr.total) || 0; return; }   // بيانات قديمة على مستوى السنة
     Object.keys(yr).forEach(function(mk){
       const mo = yr[mk]; if(!mo || typeof mo !== 'object') return;
-      (Array.isArray(mo.adds) ? mo.adds : []).forEach(function(a){ const zy = (a && a.zy !== undefined) ? Number(a.zy) : Number(k); if(zy === y) s += Number(a && a.amount) || 0; });
+      (Array.isArray(mo.adds) ? mo.adds : []).forEach(function(a){ const zy = (a && a.zy !== undefined) ? Number(a.zy) : Number(k); if(zy === y && !(a && a.na)) s += Number(a && a.amount) || 0; });
       if(Number(k) === y) s += Number(mo.total) || 0;
     });
   });
@@ -12388,7 +12390,7 @@ function renderZmPay(){
     document.getElementById('zfCnt').textContent = fa.length ? toArabicDigits(fa.length) + ' عملية' : '';
     if(!fa.length){ const e = document.createElement('div'); e.className = 'gp-empty'; e.textContent = 'مفيش رصيد داخل للزكاة في ' + toArabicDigits(y) + ' لسه.'; fb.appendChild(e); }
     fa.forEach(function(x){ const q = x.p, dt = q.date ? dtx(new Date(q.date + 'T12:00:00').getTime(), q) : MONTHS[x.m];
-      const mv = {t: '🗓', fn: function(){ zfPickYear(x); }}; fb.appendChild(gpRow({ed: q, cls: '', ic: '💳', name: q.name || 'رصيد زكاة', sub: (q.note ? '📝 ' + q.note + ' · ' : '') + dt + (x.by !== y ? ' · اتسجّل في ' + toArabicDigits(x.by) : ''), amt: q.amount, acts: q.zf ? [mv, {t: '✏️', fn: function(){ zfEdit(x); }}, {t: '🗑', fn: function(){ zfDel(x); }}] : [mv]})); }); }
+      const mv = {t: '🗓', fn: function(){ zfPickYear(x); }}; fb.appendChild(gpRow({ed: q, cls: '', ic: '💳', name: q.name || 'رصيد زكاة', sub: (q.na ? '⚖️ للاستحقاق فقط · ' : (q.zd ? '' : '💳 للرصيد فقط · ')) + (q.note ? '📝 ' + q.note + ' · ' : '') + dt + (x.by !== y ? ' · اتسجّل في ' + toArabicDigits(x.by) : ''), amt: q.amount, acts: q.zf ? [mv, {t: '✏️', fn: function(){ zfEdit(x); }}, {t: '🗑', fn: function(){ zfDel(x); }}] : [mv]})); }); }
   document.getElementById('zpLeft').textContent = fmt(Math.abs(left));
   document.getElementById('zpLeftLbl').textContent = bad ? '⚠️ زيادة عن المطلوب' : '⏳ المتبقي';
   document.getElementById('zpHero').classList.toggle('bad', bad);
@@ -12435,12 +12437,12 @@ function zfPickYear(x){
 }
 function closeZfYr(){ _zfYrX = null; document.getElementById('zfYrOverlay').classList.remove('open'); }
 function zfAdd(){
-  const src = document.getElementById('zfSrc').value.trim(), amt = Number(document.getElementById('zfAmt').value) || 0, note = (document.getElementById('zfNote').value || '').trim();
+  const src = document.getElementById('zfSrc').value.trim(), amt = Number(document.getElementById('zfAmt').value) || 0, note = (document.getElementById('zfNote').value || '').trim(), mode = (document.getElementById('zfMode') || {}).value || 'both';
   if(amt <= 0){ showToast('اكتب القيمة', false); return; }
   const zy = _zpYear || currentYear, date = dateToInputValue(Date.now());
-  zkGetAt(zy, zpMonthFor(date, zy)).adds.push({id: uid(), name: src || 'رصيد زكاة', amount: amt, date: date, zf: true, zy: zy, zd: true, note: note});
-  document.getElementById('zfSrc').value = ''; document.getElementById('zfAmt').value = ''; document.getElementById('zfNote').value = '';
-  zpAfter(); showToast('اتضاف للرصيد المتاح وللمستحق لزكاة ' + toArabicDigits(zy) + ' ✅', true);
+  zkGetAt(zy, zpMonthFor(date, zy)).adds.push({id: uid(), name: src || 'رصيد زكاة', amount: amt, date: date, zf: true, zy: zy, zd: (mode !== 'avail'), na: (mode === 'due'), note: note});
+  document.getElementById('zfSrc').value = ''; document.getElementById('zfAmt').value = ''; document.getElementById('zfNote').value = ''; document.getElementById('zfMode').value = 'both';
+  zpAfter(); showToast((mode === 'due' ? 'اتضاف للاستحقاق فقط' : mode === 'avail' ? 'اتضاف للرصيد المتاح فقط' : 'اتضاف للرصيد المتاح وللمستحق') + ' لزكاة ' + toArabicDigits(zy) + ' ✅', true);
 }
 function zfEdit(x){ const q = x.p; openGenEdit('✏️ تعديل رصيد الزكاة', 'المصدر', q.name, q.amount, function(n, a){ q.name = n || q.name || 'رصيد زكاة'; q.amount = a; q.edAt = Date.now(); zpAfter(); }); }
 function zfDel(x){ openConfirm('حذف رصيد الزكاة', 'هل تريد حذف الرصيد ده؟ هيتخصم من الرصيد المتاح.', function(){ x.bucket.adds = x.bucket.adds.filter(function(q){ return q.id !== x.p.id; }); zpAfter(); }); }
