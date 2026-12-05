@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-05.8517">
+<meta name="app-version" content="2026-12-05.8519">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -7448,7 +7448,9 @@ function zkPlan(){
     const end = i.winEnd, next = i.next;
     const months = Math.max(1, (end.getFullYear() * 12 + end.getMonth()) - (y * 12 + m) + 1);
     const total = Math.max(0, left) + paidNow, inst = total / months;
-    return {left: Math.max(0, left), months: months, inst: inst, paidNow: paidNow, remMonth: Math.max(0, inst - paidNow), end: end, next: next, hij: zkMode() === 'hij'};
+    const remMonth = Math.max(0, inst - paidNow);
+    const instNext = months > 1 ? Math.max(0, Math.max(0, left) - remMonth) / (months - 1) : 0;   // 8519: قسط الشهور الجاية (بيتغيّر لحظيًا لو صرفت زيادة)
+    return {left: Math.max(0, left), months: months, inst: inst, instNext: instNext, paidNow: paidNow, remMonth: remMonth, end: end, next: next, hij: zkMode() === 'hij'};
   }catch(e){ return null; }
 }
 function zkPlanHtml(pl, short){
@@ -12314,10 +12316,27 @@ function zkGet(){
   return z;
 }
 const zkSum = arr => arr.reduce((a,p)=> a + (Number(p.amount) || 0), 0);
+/* 8518: أرقام بطاقات الزكاة في الشهر الحالي = نفس أرقام سطر «قسط الزكاة الشهري» (القسط / المنصرف / باقي القسط) */
+function zkCardVals(){
+  const z = zkGet(), tot = zkSum(z.adds), paid = zkSum(z.payments);
+  try{
+    const now = new Date();
+    const pl = zkPlan();
+    if(pl){
+      const cur = now.getFullYear() * 12 + now.getMonth(), v = currentYear * 12 + currentMonth, endI = pl.end.getFullYear() * 12 + pl.end.getMonth();
+      if(v === cur) return {tot: Math.round(pl.inst), paid: Math.round(pl.paidNow), left: Math.round(pl.remMonth)};
+      if(v > cur && v <= endI){   // 8519: كل الشهور الجاية لحد قبل الاستحقاق بشهر بتتحدّث لحظيًا مع أي صرف
+        const pv = zkSum(z.payments);
+        return {tot: Math.round(pl.instNext), paid: Math.round(pv), left: Math.round(Math.max(0, pl.instNext - pv))};
+      }
+    }
+  }catch(e){}
+  return {tot: tot, paid: paid, left: tot - paid};
+}
 function renderZakat(){
   const el = document.getElementById('zkTotal'); if(!el || currentMonth === null || !data[currentYear]) return;
   if(!document.documentElement.style.getPropertyValue('--zk-b')) applySettings(_draftSettings || settings);
-  const z = zkGet(), tot = zkSum(z.adds), paid = zkSum(z.payments), left = tot - paid;
+  const cv = zkCardVals(), tot = cv.tot, paid = cv.paid, left = cv.left;
   document.getElementById('zkTotLbl').textContent = 'زكاتي لشهر ' + MONTHS[currentMonth];
   el.textContent = fmt(tot);
   document.getElementById('zkPaid').textContent = fmt(paid);
@@ -12325,7 +12344,7 @@ function renderZakat(){
   try{ renderZkPlan(); }catch(e){}
 }
 function toggleZakat(){ document.getElementById('zkWrap').classList.toggle('open'); }
-function toggleZakatNote(){ const z = zkGet(); showToast('الباقي = الإجمالي − المنصرف (' + fmt(zkSum(z.adds) - zkSum(z.payments)) + ')', true); }
+function toggleZakatNote(){ const z = zkGet(); showToast('الباقي = الإجمالي − المنصرف (' + fmt(zkCardVals().left) + ')', true); }
 let _zkMode = 'adds';
 function openZakatModal(mode){
   _zkMode = mode;
