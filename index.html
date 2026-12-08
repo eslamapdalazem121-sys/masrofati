@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-08.8535">
+<meta name="app-version" content="2026-12-08.8536">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -4402,6 +4402,7 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
   <div class="modal-box gd">
     <button type="button" class="fs-close" onclick="closeCapGold()" aria-label="رجوع">✕</button>
     <div class="gd-top"><h3>🪙 الذهب</h3></div>
+    <div class="gd-tabs"><button type="button" onclick="gdGo('mine')"><span>💍</span>ذهبي</button><button type="button" onclick="gdGo('price')"><span>📈</span>أسعار الذهب</button></div>
 
     <div class="gd-hero">
       <small>إجمالي الذهب الآن</small>
@@ -22250,6 +22251,22 @@ try{vaultIcoRender(settings)}catch(e){}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+</script>
+<style id="gdTabs8536">
+.gd-tabs{display:flex;gap:10px;margin:6px 4px 10px;}
+.gd-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:18px;padding:12px 6px;font:inherit;font-weight:800;font-size:calc(14px * var(--fs,1));color:#6b4a00;background:linear-gradient(145deg,#fff6cf,#f3cf63);box-shadow:0 1px 0 #fff inset,0 4px 0 #c99a1b,0 8px 14px rgba(120,76,0,.18);cursor:pointer;}
+.gd-tabs button span{font-size:calc(28px * var(--fs,1));line-height:1;}
+.gd-tabs button:active{transform:translateY(3px);box-shadow:0 1px 0 #fff inset,0 1px 0 #c99a1b;}
+</style>
+<script>
+function gdGo(k){
+  try{
+    var t;
+    if(k==='price'){ if(typeof _glPanelOpen!=='undefined' && !_glPanelOpen) glPanelToggle(); t=document.getElementById('glHead'); }
+    else t=document.getElementById('cgList');
+    if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){}
+}
 </script>
 </body>
 </html>
