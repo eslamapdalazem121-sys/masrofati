@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-08.8541">
+<meta name="app-version" content="2026-12-08.8542">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -22279,7 +22279,7 @@ try{vaultIcoRender(settings)}catch(e){}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<style id="gdTabs8541">
+<style id="gdTabs8542">
 .gd-tabs{display:flex;gap:10px;margin:6px 4px 10px;}
 .gd-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:0;padding:6px 6px;font:inherit;font-weight:800;font-size:calc(15px * var(--fs,1));color:#6b4a00;background:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .gd-tabs button span{font-size:calc(34px * var(--fs,1));line-height:1;filter:drop-shadow(0 3px 3px rgba(120,76,0,.35));}
@@ -22363,6 +22363,53 @@ function gdGo(k){
     }
   }
   Array.prototype.forEach.call(document.styleSheets, function(sh){ try{ clone(sh); }catch(e){} });
+})();
+</script>
+
+<style id="bnav8542">
+#bnav{display:none !important;}
+#bnav.bn-show{display:flex !important; z-index:120;}
+body:not(.bn-on){padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));}
+body:not(.bn-on) .fab{bottom:calc(20px + env(safe-area-inset-bottom,0px)) !important;}
+body:not(.bn-on) .ai-fab{bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;}
+body:not(.bn-on) #zkaChip{bottom:calc(38px + env(safe-area-inset-bottom,0px)) !important;}
+body.bn-on #detail{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+body.bn-on .modal-overlay.bn-page .modal-box{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)) !important;}
+body.bn-on .gp.bn-page{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+</style>
+<script>
+/* 8542: الشريط السفلي يظهر في الصفحات الداخلية بس ومخفي في الرئيسية */
+(function(){
+  var nav = document.getElementById('bnav'); if(!nav) return;
+  var items = [['showMonths', true], ['openCapHero'], ['openZakHero'], ['openDailyReport'], ['openSettings']];
+  function openPages(){ return Array.prototype.slice.call(document.querySelectorAll('.modal-overlay.open, .gp.open')); }
+  function isPage(o){ var b = o.querySelector('.modal-box') || o, r = b.getBoundingClientRect(); return r.height >= window.innerHeight * 0.88 && r.width >= window.innerWidth * 0.88; }
+  function closeAll(){
+    var sels = ['.fs-close', '.gp-back', '.settings-page-head .back', '.ys-back', '.btn-cancel', '[onclick*="close"]'];
+    openPages().reverse().forEach(function(o){
+      var b = null; for(var i = 0; i < sels.length && !b; i++) b = o.querySelector(sels[i]);
+      try{ if(b) b.click(); }catch(e){}
+      if(o.classList.contains('open')) o.classList.remove('open');
+    });
+  }
+  function check(){
+    var on = false;
+    openPages().forEach(function(o){ if(isPage(o)){ on = true; o.classList.add('bn-page'); } else o.classList.remove('bn-page'); });
+    var d = document.getElementById('detail'); if(d && getComputedStyle(d).display !== 'none') on = true;
+    nav.classList.toggle('bn-show', on); document.body.classList.toggle('bn-on', on);
+    if(!on) Array.prototype.forEach.call(nav.children, function(x){ x.classList.remove('on'); });
+  }
+  Array.prototype.forEach.call(nav.children, function(b, i){
+    b.classList.remove('on');
+    b.onclick = function(){
+      var it = items[i], f = window[it[0]];
+      var had = openPages().length > 0;
+      closeAll();
+      var go = function(){ try{ if(typeof f === 'function') f(); }catch(e){ console.error(e); } check(); Array.prototype.forEach.call(nav.children, function(x){ x.classList.remove('on'); }); if(!it[1]) b.classList.add('on'); };
+      if(had) setTimeout(go, 380); else go();
+    };
+  });
+  setInterval(check, 250); check();
 })();
 </script>
 </body>
