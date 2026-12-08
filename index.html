@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-08.8531">
+<meta name="app-version" content="2026-12-08.8532">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -2699,6 +2699,11 @@ html{ overscroll-behavior:none; }
 #capMoneyOverlay .cap-grp b .gt, #capGoldOverlay .cap-grp b .gt{display:inline-block; margin:0; overflow-wrap:break-word;}
 #capMoneyOverlay .cap-grp b .gs, #capGoldOverlay .cap-grp b .gs{display:contents;}
 #capMoneyOverlay .cap-grp b .gi, #capGoldOverlay .cap-grp b .gi{font-size:calc(13px * var(--fs,1)); font-weight:800; color:var(--muted);}
+#capGoldOverlay .cap-grp > .gp-sum{grid-column:1 / -1; grid-row:3; width:100%;}
+#capGoldOverlay .cap-grp .gp-sum .pc-grid{margin-top:2px;}
+#capGoldOverlay .cap-grp .gp-sum .pc-c small{font-size:calc(13px * var(--fs,1)); font-weight:900; opacity:1; padding:0; background:none; box-shadow:none; border-radius:0;}
+#capGoldOverlay .cap-grp .gp-sum .pc-c b{font-size:calc(17px * var(--fs,1)); flex:none;}
+#capGoldOverlay .cap-grp .gp-sum .pc-c em{font-size:calc(12px * var(--fs,1));}
 #capMoneyOverlay .cap-grp > small, #capGoldOverlay .cap-grp > small{grid-column:4; grid-row:2; white-space:nowrap;}
 #capMoneyOverlay .cap-grp > button, #capGoldOverlay .cap-grp > button{grid-row:2;}
 #capMoneyOverlay .cap-grp > button:nth-of-type(1), #capGoldOverlay .cap-grp > button:nth-of-type(1){grid-column:5;}
@@ -8344,14 +8349,27 @@ function capGroupize(box, cat){
     if(true){   // عنوان من سطرين: الاسم، وتحته الإجمالي والفوائد
       const tb = h.children[2]; tb.innerHTML = '<span class="gt"></span><span class="gs"><span class="ga"></span><span class="gi"></span></span>';
       tb.querySelector('.gt').textContent = title;
-      tb.querySelector('.ga').textContent = fmt(cat === 'gold' ? cgInt(sumA) : sumA);
-      tb.querySelector('.gi').textContent = (cat === 'gold' ? (sumG > 0 ? ' · ' + fmt(Math.round(sumG * 100) / 100) + ' جم' : '') : intTxt) + (zkOut ? ' · 🚫 خارج الزكاة' : '');
+      if(cat === 'gold'){ tb.querySelector('.ga').remove(); } else tb.querySelector('.ga').textContent = fmt(sumA);
+      tb.querySelector('.gi').textContent = (cat === 'gold' ? '' : intTxt) + (zkOut ? (cat === 'gold' ? '🚫 خارج الزكاة' : ' · 🚫 خارج الزكاة') : '');
     }
     if(gcol){ h.style.background = cat === 'gold' ? 'linear-gradient(160deg,' + hexA(gcol, .10) + ',' + hexA(gcol, .34) + ')' : hexA(gcol, .2); h.style.borderInlineStart = '6px solid ' + gcol; }
     if(zkOut) h.style.opacity = '.92';
     h.children[3].textContent = toArabicDigits(rs.length) + ' بند';
     if(gid){ h.children[4].onclick = (e)=>{ e.stopPropagation(); openCapGrp(gid); };
       const zb = h.children[5]; zb.textContent = zkOut ? '🚫' : '🕌'; zb.title = zkOut ? 'مستبعدة من الزكاة — دوس لإدخالها' : 'داخلة في الزكاة — دوس لاستبعادها'; zb.onclick = (e)=>{ e.stopPropagation(); capGrpZkToggle(gid); }; }
+    if(cat === 'gold'){   // إجمالي الشراء / الآن / الربح للمجموعة (نفس شكل بطاقة القطعة)
+      let buyT = 0, nowT = 0, live = false;
+      rs.forEach(r=>{ const x = byId(r.dataset.id); if(!x) return; const b = cgInt(x.amount); buyT += b; const cp = glSellPpg(x.karat); if(cp > 0){ live = true; nowT += cgInt((Number(x.grams) || 0) * cp); } else nowT += b; });
+      const sm = document.createElement('div'); sm.className = 'gd-pc gp-sum'; const gr = document.createElement('div'); gr.className = 'pc-grid'; sm.appendChild(gr);
+      const cell = (cls, lb, big, sub)=>{ const c = document.createElement('div'); c.className = 'pc-c ' + cls; const l = document.createElement('small'); l.textContent = lb; const bb = document.createElement('b'); bb.textContent = big; c.appendChild(l); c.appendChild(bb); if(sub){ const em = document.createElement('em'); em.textContent = sub; c.appendChild(em); } gr.appendChild(c); };
+      const gTxt = sumG > 0 ? fmt(Math.round(sumG * 100) / 100) + ' جم' : '';
+      cell('buy', '🛒 الشراء', fmt(buyT), gTxt);
+      if(live){ const pl = nowT - buyT, pc = buyT > 0 ? pl / buyT * 100 : 0;
+        cell('now', '📈 الآن', fmt(nowT), gTxt);
+        cell('pl ' + (pl >= 0 ? 'gl-pos' : 'gl-neg'), pl >= 0 ? '✅ الربح' : '🔻 الخسارة', glSigned(pl), (pl >= 0 ? '+' : '−') + fmt(Math.abs(Math.round(pc * 10) / 10)) + '٪');
+      } else gr.classList.add('one');
+      h.appendChild(sm);
+    }
     const body = document.createElement('div'); body.className = 'cap-grp-body'; body.style.display = closed ? 'none' : 'block';
     if(gcol){ body.style.borderInlineStart = '4px solid ' + hexA(gcol, .6); body.style.paddingInlineStart = '4px'; }
     if(!rs.length){ const e = document.createElement('div'); e.style.cssText = 'color:var(--muted);font-size:12px;text-align:center;padding:4px;'; e.textContent = 'لا توجد بنود في المجموعة'; body.appendChild(e); }
