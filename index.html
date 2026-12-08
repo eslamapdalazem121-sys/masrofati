@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-08.8536">
+<meta name="app-version" content="2026-12-08.8541">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -4402,7 +4402,7 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
   <div class="modal-box gd">
     <button type="button" class="fs-close" onclick="closeCapGold()" aria-label="رجوع">✕</button>
     <div class="gd-top"><h3>🪙 الذهب</h3></div>
-    <div class="gd-tabs"><button type="button" onclick="gdGo('mine')"><span>💍</span>ذهبي</button><button type="button" onclick="gdGo('price')"><span>📈</span>أسعار الذهب</button></div>
+    <div class="gd-tabs"><button type="button" onclick="gdGo('mine')" aria-label="ذهبي"><span class="gdt-coin" id="gdtMine"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="gdCoinA" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd54a"/><stop offset=".75" stop-color="#e0a21a"/><stop offset="1" stop-color="#a86b00"/></radialGradient><linearGradient id="gdCoinB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#c88a0a"/></linearGradient></defs><ellipse cx="32" cy="57" rx="19" ry="3.5" fill="rgba(90,55,0,.25)"/><circle cx="32" cy="31" r="27" fill="#9a6200"/><circle cx="32" cy="29" r="27" fill="url(#gdCoinA)"/><circle cx="32" cy="29" r="21" fill="none" stroke="url(#gdCoinB)" stroke-width="2.2"/><circle cx="32" cy="29" r="19.5" fill="none" stroke="#b77a05" stroke-width=".8" opacity=".7"/><text x="32" y="38" text-anchor="middle" font-family="Cairo,Tahoma,Arial,sans-serif" font-weight="900" font-size="26" fill="#a86b00" opacity=".9">G</text><text x="31.3" y="37.3" text-anchor="middle" font-family="Cairo,Tahoma,Arial,sans-serif" font-weight="900" font-size="26" fill="#fff0a0">G</text><path d="M14 20 A21 21 0 0 1 30 9" fill="none" stroke="#fffbe0" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg></span>ذهبي</button><button type="button" onclick="gdGo('price')" aria-label="أسعار الذهب"><span class="gdt-coin" id="gdtPrice"></span>أسعار الذهب</button></div>
 
     <div class="gd-hero">
       <small>إجمالي الذهب الآن</small>
@@ -4420,38 +4420,14 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
       <span id="glNow" style="display:none;"></span>
     </div>
 
-    <div class="gl-panel gd-panel">
-      <div class="gl-head" id="glHead" onclick="glPanelToggle()"><span class="gd-hl"><span class="plus-badge pb-teal pb-sm in-card" id="glPanelPlus"></span><b>📈 سعر الجرام اليوم</b></span><button type="button" class="mini-btn" id="glRefreshBtn" onclick="event.stopPropagation(); goldLiveRefresh(true)">🔄 تحديث</button></div>
-      <div class="gl-sumline" id="glSumLine" style="display:none;"></div>
-      <div id="glBody">
-        <div class="gl-prices" id="glPrices"></div>
-        <div class="gd-status" id="glStatus"></div>
-        <div class="gl-meta" id="glMeta"></div>
-        <div class="gl-basis" id="glBasis" onclick="glBasisTap()"></div>
-        <button type="button" class="gd-more" onclick="glInfoToggle()"><span>⚙️ ضبط الأسعار</span><span class="plus-badge pb-teal pb-sm in-card" id="glInfoPlus" aria-hidden="true">+</span></button>
-        <div id="glInfo" style="display:none;">
-          <div class="gl-ir"><span class="gl-il">🌍 الأونصة العالمية</span><b id="glInfoWorld">—</b></div>
-          <div class="gl-sub" id="glWorldNote"></div>
-          <div class="gl-ir"><span class="gl-il">💵 دولار البنوك (شراء / بيع)</span><b id="glInfoUsd">—</b></div>
-          <div class="gl-in" id="glUsdNote"></div>
-          <div class="gl-ir"><span class="gl-il">✍️ دولار البنك يدوي</span><input type="number" id="glUsdManual" placeholder="تلقائي" step="any" oninput="goldAdjChange()"></div>
-          <div class="gl-ir"><span class="gl-il">🏪 دولار الصاغة يدوي</span><input type="number" id="glSarUsd" placeholder="تلقائي" step="any" oninput="goldAdjChange()"></div>
-          <div class="gl-in" id="glSarNote"></div>
-          <div class="gl-ir"><span class="gl-il">📉 فرق البيع عن الشراء ٪</span><input type="number" id="glSpread" placeholder="تلقائي" step="any" oninput="goldAdjChange()"></div>
-          <div class="gl-ir"><span class="gl-il">➕ علاوة / خصم ٪</span><input type="number" id="glAdj" placeholder="0" step="any" oninput="goldAdjChange()"></div>
-          <div class="gl-ir"><span class="gl-il">✍️ سعر جرام ٢٤ يدوي</span><input type="number" id="glManual" placeholder="تلقائي" step="any" oninput="goldAdjChange()"></div>
-          <div class="gl-prices" id="glInfoSar" style="display:none;"></div>
-          <button type="button" class="gd-diag" onclick="glDiagnose()">🧪 فحص المصادر</button>
-          <div class="gl-in" id="glDiag" style="display:none;"></div>
-        </div>
-      </div>
-    </div>
 
-    <div class="gl-panel gd-panel gy-panel" id="gyPanel">
-      <div class="gl-head" onclick="gyToggle()"><span class="gd-hl"><b>📅 أرباح الذهب السنوية</b></span><span class="gy-chev" id="gyChev">▾</span></div>
-      <div id="gyBody"></div>
-    </div>
+  </div>
+</div>
 
+<div class="modal-overlay" id="gdPcOverlay" style="z-index:110;">
+  <div class="modal-box gd">
+    <button type="button" class="fs-close" onclick="closeGdPc()" aria-label="رجوع">✕</button>
+    <div class="gd-top"><h3>🪙 بطاقات الذهب</h3></div>
     <div class="gi-sumrow gd-chips" id="cgKaratRow"></div>
     <div class="gi-sumrow gd-chips" id="cgUseRow"></div>
 
@@ -4479,6 +4455,46 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
     </div>
   </div>
 </div>
+
+<div class="modal-overlay" id="gdPrOverlay" style="z-index:110;">
+  <div class="modal-box gd">
+    <button type="button" class="fs-close" onclick="closeGdPr()" aria-label="رجوع">✕</button>
+    <div class="gd-top"><h3>📈 أسعار الذهب</h3></div>
+    <div class="gl-panel gd-panel">
+      <div class="gl-head" id="glHead" onclick="glPanelToggle()"><span class="gd-hl"><span class="plus-badge pb-teal pb-sm in-card" id="glPanelPlus"></span><b>📈 سعر الجرام اليوم</b></span><button type="button" class="mini-btn" id="glRefreshBtn" onclick="event.stopPropagation(); goldLiveRefresh(true)">🔄 تحديث</button></div>
+      <div class="gl-sumline" id="glSumLine" style="display:none;"></div>
+      <div id="glBody">
+        <div class="gl-prices" id="glPrices"></div>
+        <div class="gd-status" id="glStatus"></div>
+        <div class="gl-meta" id="glMeta"></div>
+        <div class="gl-basis" id="glBasis" onclick="glBasisTap()"></div>
+        <button type="button" class="gd-more" onclick="glInfoToggle()"><span>⚙️ ضبط الأسعار</span><span class="plus-badge pb-teal pb-sm in-card" id="glInfoPlus" aria-hidden="true">+</span></button>
+        <div id="glInfo" style="display:none;">
+          <div class="gl-ir"><span class="gl-il">🌍 الأونصة العالمية</span><b id="glInfoWorld">—</b></div>
+          <div class="gl-sub" id="glWorldNote"></div>
+          <div class="gl-ir"><span class="gl-il">💵 دولار البنوك (شراء / بيع)</span><b id="glInfoUsd">—</b></div>
+          <div class="gl-in" id="glUsdNote"></div>
+          <div class="gl-ir"><span class="gl-il">✍️ دولار البنك يدوي</span><input type="number" id="glUsdManual" placeholder="تلقائي" step="any" oninput="goldAdjChange()"></div>
+          <div class="gl-ir"><span class="gl-il">🏪 دولار الصاغة يدوي</span><input type="number" id="glSarUsd" placeholder="تلقائي" step="any" oninput="goldAdjChange()"></div>
+          <div class="gl-in" id="glSarNote"></div>
+          <div class="gl-ir"><span class="gl-il">📉 فرق البيع عن الشراء ٪</span><input type="number" id="glSpread" placeholder="تلقائي" step="any" oninput="goldAdjChange()"></div>
+          <div class="gl-ir"><span class="gl-il">➕ علاوة / خصم ٪</span><input type="number" id="glAdj" placeholder="0" step="any" oninput="goldAdjChange()"></div>
+          <div class="gl-ir"><span class="gl-il">✍️ سعر جرام ٢٤ يدوي</span><input type="number" id="glManual" placeholder="تلقائي" step="any" oninput="goldAdjChange()"></div>
+          <div class="gl-prices" id="glInfoSar" style="display:none;"></div>
+          <button type="button" class="gd-diag" onclick="glDiagnose()">🧪 فحص المصادر</button>
+          <div class="gl-in" id="glDiag" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="gl-panel gd-panel gy-panel" id="gyPanel">
+      <div class="gl-head" onclick="gyToggle()"><span class="gd-hl"><b>📅 أرباح الذهب السنوية</b></span><span class="gy-chev" id="gyChev">▾</span></div>
+      <div id="gyBody"></div>
+    </div>
+  </div>
+</div>
+
 
 <div class="modal-overlay" id="gsOverlay">
   <div class="modal-box">
@@ -5322,6 +5338,16 @@ window.addEventListener('load', function(){ setTimeout(function(){ try{ if(setti
         <button type="button" class="opt-chip" data-val="glass" onclick="nfSet('capSubStyle','glass')">🫧 شفافة</button><button type="button" class="opt-chip" data-val="none" onclick="nfSet('capSubStyle','none')">🚫 من غير بطاقة</button><button type="button" class="opt-chip" data-val="color" onclick="nfSet('capSubStyle','color')">🟩 ملوّنة</button>
       </div>
       </div></details>
+<details class="ico-grp"><summary>🪙📈 أيقونات صفحة الذهب — ذهبي وأسعار الذهب</summary><div class="ico-body">
+<div class="nf-sub">🪙 شكل أيقونة «ذهبي»</div>
+<div class="opt-row" id="optGdMine" data-nosound>
+<button type="button" class="opt-chip" data-val="coin" onclick="nfSet('gdMineIcon','coin')">🪙 عملة ذهبية</button><button type="button" class="opt-chip" data-val="pound" onclick="nfSet('gdMineIcon','pound')">💷 جنيه ذهب</button><button type="button" class="opt-chip" data-val="bar" onclick="nfSet('gdMineIcon','bar')">🧈 سبيكة</button><button type="button" class="opt-chip" data-val="coins" onclick="nfSet('gdMineIcon','coins')">💰 عملات</button><button type="button" class="opt-chip" data-val="n4coin" onclick="nfSet('gdMineIcon','n4coin')">🪙 عملة 4D</button><button type="button" class="opt-chip" data-val="n4goldbar" onclick="nfSet('gdMineIcon','n4goldbar')">🥇 سبيكة 4D</button>
+</div>
+<div class="nf-sub" style="margin-top:14px;">📈 شكل أيقونة «أسعار الذهب»</div>
+<div class="opt-row" id="optGdPrice" data-nosound>
+<button type="button" class="opt-chip" data-val="chart" onclick="nfSet('gdPriceIcon','chart')">📈 أعمدة وسهم</button><button type="button" class="opt-chip" data-val="tag" onclick="nfSet('gdPriceIcon','tag')">🏷️ بطاقة سعر</button><button type="button" class="opt-chip" data-val="scale" onclick="nfSet('gdPriceIcon','scale')">⚖️ ميزان</button><button type="button" class="opt-chip" data-val="dollar" onclick="nfSet('gdPriceIcon','dollar')">💵 دولار</button><button type="button" class="opt-chip" data-val="globe" onclick="nfSet('gdPriceIcon','globe')">🌍 عالمي</button>
+</div>
+</div></details>
 <details class="ico-grp"><summary>💼 إجمالي الأموال — الحجم والبطاقة</summary><div class="ico-body">
 <div class="opt-row" id="optCmIco" data-nosound>
         <button type="button" class="opt-chip" data-val="cash" onclick="nfSet('cmIcon','cash')">💵 فلوس</button><button type="button" class="opt-chip" data-val="wallet" onclick="nfSet('cmIcon','wallet')">👛 محفظة</button><button type="button" class="opt-chip" data-val="bank" onclick="nfSet('cmIcon','bank')">🏦 بنك</button><button type="button" class="opt-chip" data-val="bag" onclick="nfSet('cmIcon','bag')">💰 كيس نقود</button><button type="button" class="opt-chip" data-val="coins" onclick="nfSet('cmIcon','coins')">🪙 مجموعة نقود</button><button type="button" class="opt-chip" data-val="btc" onclick="nfSet('cmIcon','btc')">₿ بيتكوين</button>
@@ -11845,7 +11871,8 @@ function glRefreshUI(){
   const ov = document.getElementById('capGoldOverlay');
   if(ov && ov.classList.contains('open')){
     // تثبيت مكان التمرير وارتفاع القايمة أثناء إعادة الرسم عشان الصفحة ما تهتزّش مع كل تحديث أسعار
-    const sc = [ov].concat(Array.from(ov.querySelectorAll('*')).filter(function(n){ return n.scrollHeight > n.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowY); }));
+    const pcv = document.getElementById('gdPcOverlay'), prv = document.getElementById('gdPrOverlay');
+    const sc = [ov, pcv, prv].concat(Array.from(ov.querySelectorAll('*')).concat(Array.from(pcv.querySelectorAll('*'))).concat(Array.from(prv.querySelectorAll('*'))).filter(function(n){ return n.scrollHeight > n.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowY); }));
     const pos = sc.map(function(n){ return n.scrollTop; }), lb = document.getElementById('cgList'), hh = lb ? lb.offsetHeight : 0;
     if(lb) lb.style.minHeight = hh + 'px';
     renderCapGold();
@@ -11965,7 +11992,7 @@ function renderCapGold(){
   capGroupize(box, 'gold');
 }
 function openCapGold(){ _mv = _mvPending; _mvPending = null; _mvCache = null; try{ setTimeout(goldTick, 50); }catch(e){} _cgFk = null; _cgFu = null; cgReset(); document.getElementById('glAdj').value = _glAdj.adj || ''; document.getElementById('glManual').value = _glAdj.manual || ''; document.getElementById('glSarUsd').value = _glAdj.sarUsd || ''; document.getElementById('glUsdManual').value = _glAdj.usdManual || ''; document.getElementById('glSpread').value = _glAdj.spreadSet ? _glAdj.spread : ''; renderCapGold(); document.getElementById('capGoldOverlay').classList.add('open'); }
-function closeCapGold(){ document.getElementById('capGoldOverlay').classList.remove('open'); mvAfterClose(); }
+function closeCapGold(){ try{ closeGdPc(); }catch(e){} try{ closeGdPr(); }catch(e){} document.getElementById('capGoldOverlay').classList.remove('open'); mvAfterClose(); }
 function saveCapGold(){
   const n = document.getElementById('cgName').value.trim(), g = Number(document.getElementById('cgGramsIn').value) || 0, pr = Number(document.getElementById('cgPpg').value) || 0;
   if(!n || g <= 0 || pr <= 0){ showToast('اكتب اسم القطعة والوزن وثمن الجرام', false); return; }
@@ -22252,21 +22279,91 @@ try{vaultIcoRender(settings)}catch(e){}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
-<style id="gdTabs8536">
+<style id="gdTabs8541">
 .gd-tabs{display:flex;gap:10px;margin:6px 4px 10px;}
-.gd-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:18px;padding:12px 6px;font:inherit;font-weight:800;font-size:calc(14px * var(--fs,1));color:#6b4a00;background:linear-gradient(145deg,#fff6cf,#f3cf63);box-shadow:0 1px 0 #fff inset,0 4px 0 #c99a1b,0 8px 14px rgba(120,76,0,.18);cursor:pointer;}
-.gd-tabs button span{font-size:calc(28px * var(--fs,1));line-height:1;}
-.gd-tabs button:active{transform:translateY(3px);box-shadow:0 1px 0 #fff inset,0 1px 0 #c99a1b;}
+.gd-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:0;padding:6px 6px;font:inherit;font-weight:800;font-size:calc(15px * var(--fs,1));color:#6b4a00;background:none;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.gd-tabs button span{font-size:calc(34px * var(--fs,1));line-height:1;filter:drop-shadow(0 3px 3px rgba(120,76,0,.35));}
+.gd-tabs button .gdt-coin{display:block;width:calc(76px * var(--fs,1));height:calc(76px * var(--fs,1));filter:drop-shadow(0 3px 3px rgba(120,76,0,.3));}
+.gd-tabs button .gdt-coin svg{width:100%;height:100%;display:block;}
+.gd-tabs button:active{transform:scale(.92);}
+
+#capGoldOverlay.mv-ro ~ #gdPcOverlay .gd-add,#capGoldOverlay.mv-ro ~ #gdPcOverlay details.gd-grp,#capGoldOverlay.mv-ro ~ #gdPcOverlay #cgForm,#capGoldOverlay.mv-ro ~ #gdPcOverlay .pc-acts,#capGoldOverlay.mv-ed ~ #gdPcOverlay details.gd-grp{display:none !important;}
 </style>
 <script>
+function openGdPr(){ try{ if(typeof _glPanelOpen!=='undefined' && !_glPanelOpen) glPanelToggle(); }catch(e){} try{ document.getElementById('gdPrOverlay').classList.add('open'); }catch(e){} }
+function closeGdPr(){ try{ document.getElementById('gdPrOverlay').classList.remove('open'); }catch(e){} }
+function openGdPc(){ try{ document.getElementById('gdPcOverlay').classList.add('open'); }catch(e){} }
+function closeGdPc(){ try{ document.getElementById('gdPcOverlay').classList.remove('open'); }catch(e){} }
 function gdGo(k){
   try{
+    if(k==='mine'){ openGdPc(); return; }
+    if(k==='price'){ openGdPr(); return; }
     var t;
     if(k==='price'){ if(typeof _glPanelOpen!=='undefined' && !_glPanelOpen) glPanelToggle(); t=document.getElementById('glHead'); }
-    else t=document.getElementById('cgList');
+    else t=null;
     if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){}
 }
+</script>
+
+<script>
+/* 8539: أيقونات «ذهبي» و«أسعار الذهب» + صفحة أسعار الذهب — بتتحكم فيهم من الإعدادات */
+(function(){
+  var G='<defs><linearGradient id="gpA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#d9930b"/></linearGradient><radialGradient id="gpB" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff7c2"/><stop offset=".45" stop-color="#ffd54a"/><stop offset="1" stop-color="#b87400"/></radialGradient><radialGradient id="gpC" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#9be3ff"/><stop offset=".55" stop-color="#2d8de0"/><stop offset="1" stop-color="#0f4ea3"/></radialGradient></defs>';
+  var SH='<ellipse cx="32" cy="60" rx="22" ry="2.6" fill="rgba(90,55,0,.22)"/>';
+  var PR={
+    chart:'<svg viewBox="0 0 64 64">'+G+SH+'<rect x="7" y="38" width="12" height="20" rx="3" fill="url(#gpA)"/><rect x="26" y="28" width="12" height="30" rx="3" fill="url(#gpA)"/><rect x="45" y="18" width="12" height="40" rx="3" fill="url(#gpA)"/><path d="M6 30 L23 17 L35 23 L55 6" fill="none" stroke="#12b27a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 5.5 L56 5.5 L56 16.5" fill="none" stroke="#12b27a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    tag:'<svg viewBox="0 0 64 64">'+G+SH+'<path d="M8 10 Q8 8 10 8 H31 Q33 8 34.5 9.5 L57.5 32.5 Q59 34 57.5 35.5 L36 57 Q34.5 58.5 33 57 L9.5 33.5 Q8 32 8 30 Z" fill="url(#gpB)" stroke="#b87400" stroke-width="1.6"/><circle cx="19" cy="20" r="4.2" fill="#fff6d0" stroke="#b87400" stroke-width="1.4"/><text x="38" y="38" text-anchor="middle" transform="rotate(45 38 38)" font-family="Cairo,Tahoma,Arial,sans-serif" font-weight="900" font-size="15" fill="#7a4a00">Au</text><path d="M14 14 L30 14" stroke="#fffbe0" stroke-width="2.2" stroke-linecap="round" opacity=".7"/></svg>',
+    scale:'<svg viewBox="0 0 64 64">'+G+SH+'<rect x="30" y="12" width="4" height="40" rx="2" fill="#c78a0a"/><rect x="18" y="50" width="28" height="7" rx="3.5" fill="url(#gpA)"/><path d="M9 19 H55" stroke="#c78a0a" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="11" r="5" fill="url(#gpB)"/><path d="M12 20 L5 38 M12 20 L21 38 M52 20 L43 38 M52 20 L59 38" stroke="#c78a0a" stroke-width="1.6"/><path d="M3 38 Q13 50 23 38 Z" fill="url(#gpA)"/><path d="M41 38 Q51 50 61 38 Z" fill="url(#gpA)"/></svg>',
+    dollar:'<svg viewBox="0 0 64 64">'+G+SH+'<circle cx="32" cy="32" r="27" fill="#9a6200"/><circle cx="32" cy="30" r="27" fill="url(#gpB)"/><circle cx="32" cy="30" r="21" fill="none" stroke="#b77a05" stroke-width="1.4" opacity=".8"/><text x="32" y="41" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="30" fill="#a86b00">$</text><text x="31.2" y="40.2" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="30" fill="#fff0a0">$</text><path d="M13 20 A21 21 0 0 1 29 9" fill="none" stroke="#fffbe0" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg>',
+    globe:'<svg viewBox="0 0 64 64">'+G+SH+'<circle cx="32" cy="31" r="26" fill="url(#gpC)"/><g fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"><ellipse cx="32" cy="31" rx="11" ry="26"/><path d="M6 31 H58 M10 18 H54 M10 44 H54"/></g><circle cx="48" cy="48" r="12" fill="url(#gpB)" stroke="#b87400" stroke-width="1.4"/><text x="48" y="53" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="14" fill="#7a4a00">$</text></svg>'
+  };
+  function mineSvg(k){
+    if(k==='coin' || !k) return null;
+    try{ var v = (typeof capSubGoldSvg==='function') ? capSubGoldSvg(k) : null; return v ? v.replace(/__U__/g,'gt') : null; }catch(e){ return null; }
+  }
+  var COIN=null;
+  function put(id,key,html){ var el=document.getElementById(id); if(!el||!html) return; if(el.getAttribute('data-k')!==key){ el.innerHTML=html; el.setAttribute('data-k',key); } }
+  function gdTabIcons(s){
+    s = s || settings || {};
+    var el=document.getElementById('gdtMine'); if(el && COIN===null) COIN = el.innerHTML;
+    var mk = s.gdMineIcon || 'coin', pk = s.gdPriceIcon || 'chart';
+    put('gdtMine', mk, mineSvg(mk) || COIN);
+    put('gdtPrice', pk, PR[pk] || PR.chart);
+  }
+  function gdTabUI(s){
+    s = s || settings || {};
+    [['optGdMine', s.gdMineIcon || 'coin'], ['optGdPrice', s.gdPriceIcon || 'chart']].forEach(function(p){
+      var r=document.getElementById(p[0]); if(r) Array.prototype.forEach.call(r.children,function(c){ c.classList.toggle('active', c.getAttribute('data-val')===p[1]); });
+    });
+  }
+  window.gdTabIcons = gdTabIcons;
+  var oa = window.applySettings, orf = window.refreshSettingsUI;
+  if(typeof oa==='function') window.applySettings = function(s){ var r = oa.apply(this, arguments); try{ gdTabIcons(s); }catch(e){} return r; };
+  if(typeof orf==='function') window.refreshSettingsUI = function(s){ var r = orf.apply(this, arguments); try{ gdTabUI(s); }catch(e){} return r; };
+  try{ gdTabIcons(settings); gdTabUI(settings); }catch(e){}
+  setTimeout(function(){ try{ gdTabIcons(settings); gdTabUI(settings); }catch(e){} }, 600);
+})();
+</script>
+
+<script>
+/* 8541: صفحتا «ذهبي» و«أسعار الذهب» كاملتا الشاشة بنفس تصميم صفحة الذهب */
+(function(){
+  var T = ['#gdPcOverlay', '#gdPrOverlay'];
+  function clone(list){
+    for(var i = list.cssRules.length - 1; i >= 0; i--){
+      var r = list.cssRules[i];
+      if(r.type === 1){
+        var sel = r.selectorText; if(!sel || sel.indexOf('#capGoldOverlay') < 0) continue;
+        var parts = sel.split(',').map(function(x){ return x.trim(); }).filter(function(x){ return x.indexOf('#capGoldOverlay') >= 0 && !/mv-ro|mv-ed/.test(x); });
+        if(!parts.length) continue;
+        var ns = []; parts.forEach(function(p){ T.forEach(function(t){ ns.push(p.replace(/#capGoldOverlay/g, t)); }); });
+        try{ list.insertRule(ns.join(',') + '{' + r.style.cssText + '}', i + 1); }catch(e){}
+      } else if((r.type === 4 || r.type === 12) && r.cssRules){ clone(r); }
+    }
+  }
+  Array.prototype.forEach.call(document.styleSheets, function(sh){ try{ clone(sh); }catch(e){} });
+})();
 </script>
 </body>
 </html>
