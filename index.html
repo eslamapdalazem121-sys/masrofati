@@ -9879,12 +9879,13 @@ function glMktOpenAt(d){
   var p = {}; try{ new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(d).forEach(function(x){ p[x.type] = x.value; }); }catch(e){ return {open: true}; }
   var wd = p.weekday, m = (Number(p.hour) % 24) * 60 + Number(p.minute);
   if(wd === 'Sat' || (wd === 'Fri' && m >= 17 * 60) || (wd === 'Sun' && m < 18 * 60)) return {open: false, why: 'weekend'};
-  if(m >= 17 * 60 && m < 18 * 60) return {open: false, why: 'break'};
+  /* 8543: الاستراحة اليومية بتخص العقود الآجلة بس؛ سعر الأونصة الفوري (XAU/USD) بيفضل لحظي فمش بنعتبره مغلق */
   return {open: true};
 }
 function glMarketState(){
   var now = new Date(), st = glMktOpenAt(now), age = null;
   try{ if(_gl && _gl.usdT) age = now.getTime() - _gl.usdT; }catch(e){}
+  if(!st.open && age !== null && age >= 0 && age < 90 * 1000 && _gl && _gl.usdSrc && _gl.usdSrc !== 'iSagha' && _gl.usdSrc !== 'تقريبي (يومي)' && st.why !== 'weekend'){ st = {open: true}; }
   if(!st.open){
     var nx = null, t = now.getTime() + 15 * 60000, i;
     for(i = 0; i < 800; i++, t += 15 * 60000){ if(glMktOpenAt(new Date(t)).open){ nx = t; break; } }
