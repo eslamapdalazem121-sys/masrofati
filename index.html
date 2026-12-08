@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-08.8534">
+<meta name="app-version" content="2026-12-08.8535">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -2709,11 +2709,13 @@ html{ overscroll-behavior:none; }
 #capMoneyOverlay .cap-grp > button, #capGoldOverlay .cap-grp > button{grid-row:2;}
 #capMoneyOverlay .cap-grp > button:nth-of-type(1), #capGoldOverlay .cap-grp > button:nth-of-type(1){grid-column:5;}
 #capMoneyOverlay .cap-grp > button:nth-of-type(2), #capGoldOverlay .cap-grp > button:nth-of-type(2){grid-column:6;}
-#capGoldOverlay .cap-grp > b{grid-column:3; grid-row:1;}
-#capGoldOverlay .cap-grp > small{grid-column:4; grid-row:1;}
-#capGoldOverlay .cap-grp > button{grid-row:1;}
-#capGoldOverlay .cap-grp > button:nth-of-type(1){grid-column:5;}
-#capGoldOverlay .cap-grp > button:nth-of-type(2){grid-column:6;}
+#capGoldOverlay .cap-grp > b{grid-column:3; grid-row:1 / span 3; align-self:center;}
+#capGoldOverlay .cap-grp > small{grid-column:4; grid-row:1; justify-self:stretch; text-align:center;}
+#capGoldOverlay .cap-grp > button{grid-column:4; justify-self:stretch;}
+#capGoldOverlay .cap-grp > button:nth-of-type(1){grid-column:4; grid-row:2;}
+#capGoldOverlay .cap-grp > button:nth-of-type(2){grid-column:4; grid-row:3;}
+#capGoldOverlay .cap-grp > .gp-sum{grid-row:4;}
+#capGoldOverlay .cap-grp b .ga{flex-basis:100%; font-size:calc(19px * var(--fs,1)); font-weight:900;}
 #capGoldOverlay .cap-grp b .gi{flex-basis:100%; font-size:calc(14px * var(--fs,1)); font-weight:900; color:var(--text);}
 #capMoneyOverlay .cap-grp > span:first-child, #capGoldOverlay .cap-grp > span:first-child{grid-row:1; grid-column:1;}
 #capMoneyOverlay .cap-grp > span:nth-child(2), #capGoldOverlay .cap-grp > span:nth-child(2){grid-row:1; grid-column:2;}
@@ -8356,7 +8358,7 @@ function capGroupize(box, cat){
     if(true){   // عنوان من سطرين: الاسم، وتحته الإجمالي والفوائد
       const tb = h.children[2]; tb.innerHTML = '<span class="gt"></span><span class="gs"><span class="ga"></span><span class="gi"></span></span>';
       tb.querySelector('.gt').textContent = title;
-      if(cat === 'gold'){ tb.querySelector('.ga').remove(); } else tb.querySelector('.ga').textContent = fmt(sumA);
+      if(cat !== 'gold') tb.querySelector('.ga').textContent = fmt(sumA);
       tb.querySelector('.gi').textContent = cat === 'gold' ? ('🪙 إجمالي الذهب: ' + fmt(Math.round(sumG * 100) / 100) + ' جم' + (zkOut ? ' · 🚫 خارج الزكاة' : '')) : (intTxt + (zkOut ? ' · 🚫 خارج الزكاة' : ''));
     }
     if(gcol){ h.style.background = cat === 'gold' ? 'linear-gradient(160deg,' + hexA(gcol, .10) + ',' + hexA(gcol, .34) + ')' : hexA(gcol, .2); h.style.borderInlineStart = '6px solid ' + gcol; }
@@ -8376,6 +8378,7 @@ function capGroupize(box, cat){
         cell('pl ' + (pl >= 0 ? 'gl-pos' : 'gl-neg'), pl >= 0 ? '✅ الربح' : '🔻 الخسارة', glSigned(pl), (pl >= 0 ? '+' : '−') + fmt(Math.abs(Math.round(pc * 10) / 10)) + '٪');
       } else gr.classList.add('one');
       h.appendChild(sm);
+      { const ga = h.children[2].querySelector('.ga'); if(ga) ga.textContent = '💰 إجمالي القيمة الآن: ' + fmt(live ? nowT : buyT); }
     }
     const body = document.createElement('div'); body.className = 'cap-grp-body'; body.style.display = closed ? 'none' : 'block';
     if(gcol){ body.style.borderInlineStart = '4px solid ' + hexA(gcol, .6); body.style.paddingInlineStart = '4px'; }
