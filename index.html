@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-05.8519">
+<meta name="app-version" content="2026-12-08.8529">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -4680,6 +4680,7 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
 <div class="gp" id="zpPage" role="dialog" aria-label="إجمالي منصرف الزكاة">
   <div class="gp-top"><button type="button" class="gp-back" onclick="closeZmPay()">› رجوع</button><div class="gp-ttl">🤲 إجمالي منصرف الزكاة<small id="zpYear"></small></div></div>
   <div class="gp-body">
+    <div class="zp-years" id="zpYears"></div>
     <div class="gp-hero zk" id="zpHero">
       <small>🕌 زكاة المال المطلوبة</small>
       <span class="gp-big" id="zpZm">0</span>
@@ -4692,7 +4693,6 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
         <div><small id="zpLeftLbl">⏳ المتبقي</small><b id="zpLeft">0</b></div>
       </div>
     </div>
-    <div class="zp-years" id="zpYears"></div>
     <div class="zp-form zp-fund zp-card">
       <h4 id="zfFormT">💳 إضافة رصيد للزكاة</h4>
       <div class="zp-row2">
@@ -5926,6 +5926,11 @@ window.addEventListener('load', function(){ setTimeout(function(){ try{ if(setti
             <button type="button" class="opt-chip" data-val="weekly" onclick="setBackupFreq('weekly')">أسبوعيًا</button>
             <button type="button" class="opt-chip" data-val="monthly" onclick="setBackupFreq('monthly')">شهريًا</button>
           </div>
+          <div class="check-row" style="margin:10px 0 4px;">
+            <input type="checkbox" id="bkFileToggle" onchange="onBackupFileChange()">
+            <label for="bkFileToggle" style="margin:0;">📁 ذكّرني كل أسبوع أحفظ ملف النسخة على الموبايل</label>
+          </div>
+          <p class="bk-note">بيظهر شريط صغير لما يعدّي أسبوع، وبضغطة واحدة بيتحفظ الملف (مشفّر بكلمة مرور لو مفعّل تشفير النسخ في الإعدادات).</p>
           <p class="bk-note" id="bkAutoNote">النسخ التلقائي بيشتغل لما التطبيق يكون مفتوح، وبيتخطى لو مفيش تعديلات من آخر نسخة.</p>
         </div>
       </div>
@@ -15330,7 +15335,7 @@ const BACKUP_FREQ = {
   weekly:  {label:'أسبوعيًا',     ms: 7*24*3600*1000},
   monthly: {label:'شهريًا',       ms: 30*24*3600*1000}
 };
-let backupCfg = {auto:false, freq:'daily', drive:false, lastAt:0, lastHash:'', lastWhere:'', lastAuto:false, lastDriveAt:0};
+let backupCfg = {auto:false, freq:'daily', drive:false, lastAt:0, lastHash:'', lastWhere:'', lastAuto:false, lastDriveAt:0, file:false, lastFileAt:0};
 
 function loadBackupCfg(){
   try{
@@ -15550,6 +15555,7 @@ function backupDue(now){
 }
 async function checkAutoBackup(){
   if(!backupCfg.auto || !_appStarted) return;
+  try{ bkFileCheck(); }catch(e){}
   const now = Date.now();
   // نستنى المزامنة تخلص عشان ما نحفظش نسخة من بيانات قديمة
   if(SYNC_ENABLED && !_dbReady && (now - _appStartedAt) < 30000) return;
@@ -15560,6 +15566,49 @@ async function checkAutoBackup(){
     if(backupCfg.freq !== 'change') showToast('تم حفظ نسخة احتياطية تلقائية' + (r.where === 'device' ? ' على جهازك' : ''), true);
     if(r.drive && !r.drive.ok) showToast('تعذّر رفع النسخة التلقائية على Google Drive', false);
     renderBackupPage();
+  }
+}
+/* 8520: تذكير أسبوعي بحفظ ملف النسخة على الموبايل (بضغطة واحدة) */
+let _bkFileSnoozeAt = 0;
+function onBackupFileChange(){
+  const el = document.getElementById('bkFileToggle');
+  backupCfg.file = !!(el && el.checked);
+  saveBackupCfg();
+  if(backupCfg.file){ showToast('تم تفعيل تذكير الملف الأسبوعي', true); bkFileCheck(); }
+  else bkFileHide();
+}
+function bkFileHide(){ const b = document.getElementById('bkFileBanner'); if(b) b.remove(); }
+function bkFileCheck(){
+  if(!backupCfg.auto || !backupCfg.file) { bkFileHide(); return; }
+  const now = Date.now();
+  if(backupCfg.lastFileAt && (now - backupCfg.lastFileAt) < 7*24*3600*1000) return;
+  if(_bkFileSnoozeAt && (now - _bkFileSnoozeAt) < 12*3600*1000) return;
+  if(document.getElementById('bkFileBanner')) return;
+  const b = document.createElement('div');
+  b.id = 'bkFileBanner';
+  b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:9999;background:var(--card,#fff);color:var(--text,#222);border:1px solid rgba(0,0,0,.15);border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;direction:rtl;font-family:inherit;';
+  b.innerHTML = '<div style="flex:1;font-size:14px;line-height:1.5;">📦 عدّى أسبوع على آخر ملف نسخة احتياطية على موبايلك</div>' +
+    '<button type="button" id="bkFileSave" style="background:#2e7d32;color:#fff;border:0;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:14px;">💾 احفظ الملف</button>' +
+    '<button type="button" id="bkFileLater" style="background:none;border:0;color:inherit;opacity:.7;font-family:inherit;font-size:13px;">لاحقًا</button>';
+  document.body.appendChild(b);
+  document.getElementById('bkFileSave').onclick = bkFileSave;
+  document.getElementById('bkFileLater').onclick = function(){ _bkFileSnoozeAt = Date.now(); bkFileHide(); };
+}
+async function bkFileSave(){
+  const payload = await privWrapExport(buildBackupPayload());
+  if(!payload) return;
+  try{
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([payload], {type:'application/json'}));
+    a.download = 'masrofati-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 3000);
+    backupCfg.lastFileAt = Date.now(); saveBackupCfg();
+    bkFileHide();
+    showToast('تم حفظ ملف النسخة الاحتياطية ✅', true);
+  }catch(e){
+    console.error(e);
+    exportBackup();   // خطة بديلة: نفس التصدير اليدوي
   }
 }
 let _backupSchedulerStarted = false;
@@ -15671,6 +15720,8 @@ async function renderBackupPage(){
   });
   const driveToggle = document.getElementById('bkDriveToggle');
   if(driveToggle) driveToggle.checked = !!backupCfg.drive;
+  const fileToggle = document.getElementById('bkFileToggle');
+  if(fileToggle) fileToggle.checked = !!backupCfg.file;
   const note = document.getElementById('bkAutoNote');
   if(note && backupCfg.auto){
     const f = BACKUP_FREQ[backupCfg.freq];
@@ -21661,6 +21712,70 @@ body.priv-blur > *:not(#privShield):not(#privReveal){filter:blur(11px); pointer-
 .vl-v{position:fixed;inset:0;z-index:200;background:rgba(5,8,16,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}.vl-v img,.vl-v video{max-width:100%;max-height:75vh;border-radius:14px}
 .vl-rk{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-weight:900;font-size:19px;letter-spacing:1.5px;text-align:center;margin:14px 0;padding:16px 8px;border-radius:18px;background:linear-gradient(145deg,#26345a,#0d1424);color:#ffe08a;user-select:all;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 0 #060a14,0 14px 20px -8px rgba(0,0,0,.5)}
 .vl-gen h4{margin:14px 0 4px}
+
+/* ===== 8521-A: تقليل الزحمة + ألوان بمعنى + ذهبي أهدى (صفحة الشهر) ===== */
+#zkWrap{margin:12px auto 10px;}
+#zkWrap .zk-main{background:linear-gradient(145deg,#fff3c4,#f3cf63); box-shadow:0 1px 0 #fff inset,0 3px 0 #c99a1b,0 6px 10px rgba(120,76,0,.18);}
+#zkWrap .zk-main::after{display:none;}
+#zkWrap .zk-row{gap:8px; margin-top:10px;}
+#zkWrap .zk-sq{min-height:84px; background:linear-gradient(#fffdf5,#fbf0cf); border:1px solid rgba(168,116,0,.3); box-shadow:0 2px 0 rgba(168,116,0,.25),0 4px 8px rgba(0,0,0,.06); text-shadow:none; color:#6b4a00;}
+#zkWrap .zk-sq .zk-v{font-size:calc(24px * var(--fs,1)); font-weight:900; color:#8a5a00;}
+#zkWrap .zk-sq:nth-child(2) .zk-v{color:#15803d;}
+#zkWrap .zk-sq:nth-child(3) .zk-v{color:#b91c1c;}
+#zkWrap .zk-sq.zk-done .zk-v{color:#15803d;}
+#zkWrap .zk-sq .zk-l{color:#7a6a45; font-weight:600;}
+#zkWrap .zk-plan{background:rgba(255,255,255,.7); font-weight:600; margin:8px 2px 0;}
+#zkWrap .zk-chip{margin-inline-start:auto; font-size:calc(14px * var(--fs,1)); font-weight:800; color:#b91c1c; background:rgba(255,255,255,.75); border-radius:999px; padding:3px 10px; direction:ltr;}
+#zkWrap.open .zk-chip{display:none;}
+#zkWrap .zk-plus{margin-inline-start:8px !important;}
+
+/* ===== 8522: دفعة ٢ — أرقام أكبر + شريط تنقل سفلي + حل تراكب العائمات ===== */
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px));}
+#detail #incomeTotalVal,#detail #totalExpense,#detail #avgSpendVal{font-size:calc(32px * var(--fs,1)); font-weight:900; letter-spacing:-.5px;}
+#zkWrap .zk-sq .zk-v{font-size:calc(26px * var(--fs,1));}
+#zkWrap .zk-sq .zk-l{color:#5c4a1c; font-weight:700;}
+.fab{bottom:calc(80px + env(safe-area-inset-bottom,0px)) !important;}
+.ai-fab{width:80px !important; height:80px !important; bottom:calc(70px + env(safe-area-inset-bottom,0px)) !important;}
+#zkaChip{left:92px !important; bottom:calc(98px + env(safe-area-inset-bottom,0px)) !important;}
+#bnav{position:fixed; left:0; right:0; bottom:0; z-index:47; display:flex; direction:rtl; background:var(--card,#fff); border-top:1px solid rgba(0,0,0,.12); box-shadow:0 -4px 14px rgba(0,0,0,.08); padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));}
+#bnav button{flex:1; border:0; background:none; font-family:inherit; color:var(--text,#222); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:calc(11px * var(--fs,1)); font-weight:700; cursor:pointer; padding:4px 0; -webkit-tap-highlight-color:transparent;}
+#bnav button span{font-size:calc(21px * var(--fs,1)); line-height:1;}
+#bnav button.on{color:#2e7d32;}
+
+/* ===== 8523: دفعة ٣ — شبكة موحّدة + بحث الإعدادات + رجوع بزرار الموبايل ===== */
+#months{gap:12px !important;}
+.zk-row{gap:10px;}
+.zk-sq,.zk-main{border-radius:16px;}
+.settings-section{border-radius:16px;}
+.hw-hide{display:none !important;}
+
+/* ===== 8525: ألوان المجموعات + شريط توزيع + ملخص الزكاة بخطوات ===== */
+#groupsList > .group{border-inline-start:5px solid var(--gc,transparent);}
+#groupsList .children-list > :not(.group):not(.day-header){box-shadow:inset -4px 0 0 var(--gc,transparent);}
+.cat-bar-card{max-width:640px; margin:12px auto; padding:12px 14px; border-radius:16px; background:var(--card,#fff); border:1px solid rgba(0,0,0,.1);}
+.cat-bar-card h4{margin:0 0 8px; font-size:calc(14px * var(--fs,1));}
+.cat-bar{display:flex; height:14px; border-radius:999px; overflow:hidden; background:rgba(0,0,0,.08);}
+.cat-bar i{display:block; height:100%;}
+.cat-leg{display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:calc(12px * var(--fs,1));}
+.cat-leg span{display:inline-flex; align-items:center; gap:5px;}
+.cat-leg b{width:10px; height:10px; border-radius:50%; display:inline-block;}
+
+/* ===== 8528: تمرير بالإيد + آخر مجموعة + وضع تركيز ===== */
+.item-row{transition:transform .18s ease, background-color .18s ease;}
+.item-row.sw-del{background-color:rgba(220,38,38,.18) !important;}
+.item-row.sw-edit{background-color:rgba(37,99,235,.18) !important;}
+body.focus-mode :is(.it-amt,.gp-big,.gp-mini b,.zk-v,[class*="amt"],[class*="total"],#totalExpense,#incomeTotalVal,#avgSpendVal,.zk-chip,#bnav .nofocus){filter:blur(8px); transition:filter .2s;}
+#bnav button.on-focus{color:#b45309;}
+
+/* ===== 8529: رأس المال أنضف + أقسام الإعدادات بتتقفل ===== */
+#yrCap #capAmt{font-size:calc(34px * var(--fs,1)) !important; font-weight:900;}
+#yrCap:not(.cap-det-open) :is(.cm-zig2,.zg-cap,.c2-rows,#capGoldKarat,#capGoldPnl){display:none !important;}
+.cap-det-btn{display:block; margin:8px auto 2px; border:0; background:rgba(0,0,0,.07); color:inherit; font-family:inherit; font-size:calc(13px * var(--fs,1)); font-weight:700; padding:7px 16px; border-radius:999px; cursor:pointer;}
+.settings-section.collapsible > h4{cursor:pointer; display:flex; align-items:center; justify-content:space-between; margin-bottom:0;}
+.settings-section.collapsible > h4::after{content:'▾'; opacity:.55; transition:transform .2s;}
+.settings-section.collapsible.sec-collapsed > h4::after{transform:rotate(90deg);}
+.settings-section.collapsible.sec-collapsed > :not(h4){display:none !important;}
+.settings-section.collapsible:not(.sec-collapsed) > h4{margin-bottom:10px;}
 </style>
 <script>
 /* 8500: خزنتي — خزنة مشفّرة على الجهاز (AES-GCM 256 + PBKDF2 600,000). البيانات محلية بس ومش بتتزامن ولا بتتبعت لأي مكان */
@@ -21899,6 +22014,195 @@ function vaultIcoRender(s){s=s||settings;vaultIcoApply(s);var k=vaultIcoKey(s),s
  var pv=document.getElementById('vaultIcoPrev');if(pv&&pv.getAttribute('data-k')!==k){pv.innerHTML=vaultIcoSvg(k).replace(/__U__/g,'vp');pv.setAttribute('data-k',k)}}
 function vaultIcoSizeInput(){previewSetting('vaultIconSize',Number(document.getElementById('vaultIcoSize').value)||100)}
 try{vaultIcoRender(settings)}catch(e){}
+</script>
+
+<script>
+/* 8521-A: ملخص «باقي» على عنوان الزكاة وهي مقفولة + لون أخضر لما الباقي يخلص */
+(function(){
+  function sync(){
+    try{
+      var w=document.getElementById('zkWrap'); if(!w) return;
+      var m=w.querySelector('.zk-main'), c=m.querySelector('.zk-chip');
+      if(!c){ c=document.createElement('span'); c.className='zk-chip'; m.insertBefore(c, m.querySelector('.zk-plus')); }
+      var v=zkCardVals();
+      c.textContent='باقي '+fmt(v.left);
+      var l=document.getElementById('zkLeft'); if(l&&l.parentNode) l.parentNode.classList.toggle('zk-done', v.left<=0);
+    }catch(e){}
+  }
+  var o=window.renderZakat;
+  if(typeof o==='function'){ window.renderZakat=function(){ var r=o.apply(this,arguments); sync(); return r; }; }
+})();
+</script>
+
+<nav id="bnav" aria-label="التنقل"></nav>
+<script>
+/* 8522: شريط تنقل سفلي ثابت */
+(function(){
+  var items=[['🏠','الرئيسية','showMonths'],['💰','رأس المال','openCapHero'],['🕌','الزكاة','openZakHero'],['📊','التقارير','openDailyReport'],['⚙️','المزيد','openSettings']];
+  var nav=document.getElementById('bnav');
+  items.forEach(function(it,i){
+    var b=document.createElement('button'); b.type='button'; b.innerHTML='<span>'+it[0]+'</span>'+it[1];
+    if(i===0) b.className='on';
+    b.onclick=function(){
+      try{ var f=window[it[2]]; if(typeof f==='function') f(); }catch(e){ console.error(e); }
+      Array.prototype.forEach.call(nav.children,function(x){ x.classList.remove('on'); }); b.classList.add('on');
+    };
+    nav.appendChild(b);
+  });
+})();
+</script>
+
+<script>
+/* 8523: رجوع/إغلاق بزرار الموبايل بدل ✕ ورجوع + بحث في الإعدادات */
+(function(){
+  var stack=[], skip=0, OV='.modal-overlay';
+  function oid(n){ return n.id || ('ov' + Array.prototype.indexOf.call(document.querySelectorAll(OV), n)); }
+  function pushed(id){ if(stack.indexOf(id) < 0){ stack.push(id); try{ location.hash = 'v-' + id; }catch(e){ try{ history.pushState({hw:id}, ''); }catch(e2){} } } }
+  function popped(id){ var k = stack.indexOf(id); if(k >= 0){ stack.splice(k, 1); skip++; setTimeout(function(){ skip = 0; }, 700); try{ history.back(); }catch(e){ skip = 0; } } }
+  var mo = new MutationObserver(function(list){
+    list.forEach(function(r){
+      var t = r.target, old = r.oldValue || '';
+      if(t.id === 'detail'){
+        var was = old && !/display\s*:\s*none/.test(old), now = t.style.display !== 'none';
+        if(!was && now) pushed('detail'); else if(was && !now) popped('detail');
+      } else if(t.classList && t.classList.contains('modal-overlay')){
+        var w = old.split(/\s+/).indexOf('open') >= 0, n = t.classList.contains('open');
+        if(!w && n) pushed(oid(t)); else if(w && !n) popped(oid(t));
+      }
+    });
+  });
+  function closeIt(id){
+    if(id === 'detail'){ try{ showMonths(); }catch(e){} return; }
+    var o = document.getElementById(id) || document.querySelectorAll(OV)[+id.slice(2)]; if(!o) return;
+    var sels = ['.fs-close', '.settings-page-head .back', '.ys-back', '.btn-cancel', '[onclick*="close"]', '[onclick*="cancel"]'], b = null;
+    for(var i = 0; i < sels.length && !b; i++) b = o.querySelector(sels[i]);
+    try{ if(b) b.click(); }catch(e){}
+    if(o.classList.contains('open')) o.classList.remove('open');
+  }
+  var _nt = 0;
+  function onNav(){
+    var n = Date.now(); if(n - _nt < 80) return; _nt = n;
+    if(skip > 0){ skip--; return; }
+    var h = (location.hash || '').replace(/^#/, ''), tgt = h.indexOf('v-') === 0 ? h.slice(3 - 1) : '';
+    if(tgt && stack.indexOf(tgt) < 0) tgt = '';
+    while(stack.length && (!tgt || stack[stack.length - 1] !== tgt)) closeIt(stack.pop());
+  }
+  window.addEventListener('hashchange', onNav); window.addEventListener('popstate', onNav);
+  function hideBtns(){
+    Array.prototype.forEach.call(document.querySelectorAll('button'), function(b){
+      var t = (b.textContent || '').trim(), oc = b.getAttribute('onclick') || '';
+      if((t === '✕' || /^[‹›]?\s*رجوع$/.test(t) || b.classList.contains('fs-close')) && /(close|cancel|back|hide|showMonths)/i.test(oc)) b.classList.add('hw-hide');
+    });
+  }
+  function addSearch(){
+    var body = document.querySelector('#settingsOverlay .settings-page-body'); if(!body || document.getElementById('setSearch')) return;
+    var i = document.createElement('input'); i.id = 'setSearch'; i.type = 'search'; i.placeholder = '🔍 دوّر في الإعدادات…';
+    i.style.cssText = 'width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 12px;border-radius:12px;border:1px solid rgba(0,0,0,.2);font:inherit;background:var(--card,#fff);color:inherit;';
+    i.oninput = function(){ var q = i.value.trim().toLowerCase(); Array.prototype.forEach.call(body.children, function(s){ if(s.classList.contains('settings-section')) s.style.display = (!q || s.textContent.toLowerCase().indexOf(q) >= 0) ? '' : 'none'; }); };
+    body.insertBefore(i, body.firstChild);
+  }
+  function init(){
+    Array.prototype.forEach.call(document.querySelectorAll(OV), function(o){ mo.observe(o, {attributes:true, attributeFilter:['class'], attributeOldValue:true}); });
+    var d = document.getElementById('detail'); if(d) mo.observe(d, {attributes:true, attributeFilter:['style'], attributeOldValue:true});
+    hideBtns(); addSearch();
+    var tm; new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(hideBtns, 300); }).observe(document.body, {childList:true, subtree:true});
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<script>
+/* 8525: ١) لون ثابت لكل مجموعة ٢) شريط توزيع المصروفات ٣) ملخص الزكاة بخطوات */
+(function(){
+  var PAL=['#e11d48','#2563eb','#16a34a','#d97706','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#0d9488'];
+  function col(n){ var h=0, s=String(n||''); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return PAL[h%PAL.length]; }
+  function esc(t){ return String(t==null?'':t).replace(/[&<>]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+  function catPaint(){
+    var y=data[currentYear], m=y&&y[currentMonth]; if(!m) return;
+    var gs=m.groups||[], rows=[], tot=0;
+    gs.forEach(function(g){ var v=Number(nodeTotal(g))||0; rows.push({n:g.name,v:v,c:col(g.name)}); tot+=v; });
+    Array.prototype.forEach.call(document.querySelectorAll('#groupsList > .group'), function(e,i){ if(rows[i]) e.style.setProperty('--gc', rows[i].c); });
+    var card=document.getElementById('catBarCard');
+    if(!card){ var a=document.getElementById('avgSpendCard'); if(!a||!a.parentNode) return; card=document.createElement('div'); card.id='catBarCard'; card.className='cat-bar-card'; a.parentNode.insertBefore(card,a.nextSibling); }
+    if(tot<=0){ card.style.display='none'; return; }
+    card.style.display='';
+    var vis=rows.filter(function(r){ return r.v>0; }).sort(function(a,b){ return b.v-a.v; });
+    card.innerHTML='<h4>📊 توزيع المصروفات</h4><div class="cat-bar">'+vis.map(function(r){ return '<i style="width:'+(r.v/tot*100)+'%;background:'+r.c+'"></i>'; }).join('')+'</div><div class="cat-leg">'+vis.map(function(r){ return '<span><b style="background:'+r.c+'"></b>'+esc(r.n)+' · '+Math.round(r.v/tot*100)+'٪</span>'; }).join('')+'</div>';
+  }
+  function wrap(n,f){ var o=window[n]; if(typeof o==='function') window[n]=function(){ var r=o.apply(this,arguments); try{ f(); }catch(e){} return r; }; }
+  wrap('renderDetail', catPaint);
+
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ try{ catPaint(); }catch(e){} }, 600); });
+})();
+</script>
+
+<script>
+/* 8528: ٤) تمرير المصروف: يمين=حذف، شمال=تعديل ٥) تذكّر آخر مجموعة في الإضافة السريعة ٦) وضع تركيز بيخفي المبالغ */
+(function(){
+  var list=document.getElementById('groupsList'), sx=0, sy=0, row=null, dx=0, locked=false;
+  function reset(){ if(row){ row.style.transform=''; row.classList.remove('sw-del','sw-edit'); } row=null; dx=0; locked=false; }
+  if(list){
+    list.addEventListener('touchstart', function(e){
+      var t=e.target; if(t.closest('button,input,select,textarea,.drag-handle,[class*="drag"]')) return;
+      var r=t.closest('.item-row'); if(!r) return; row=r; sx=e.touches[0].clientX; sy=e.touches[0].clientY; dx=0; locked=false;
+    }, {passive:true});
+    list.addEventListener('touchmove', function(e){
+      if(!row) return; var x=e.touches[0].clientX-sx, y=e.touches[0].clientY-sy;
+      if(!locked){ if(Math.abs(y)>12 && Math.abs(y)>Math.abs(x)){ reset(); return; } if(Math.abs(x)>14 && Math.abs(x)>Math.abs(y)*1.5) locked=true; else return; }
+      dx=x; row.style.transform='translateX('+(x*0.5)+'px)';
+      row.classList.toggle('sw-del', x>0); row.classList.toggle('sw-edit', x<0);
+    }, {passive:true});
+    list.addEventListener('touchend', function(){
+      if(!row) return; var r=row, d=dx; reset();
+      if(Math.abs(d)<90) return;
+      var b=r.querySelector(d>0 ? 'button.del' : 'button.icon-btn'); if(b) b.click();
+    }, {passive:true});
+    list.addEventListener('touchcancel', reset, {passive:true});
+  }
+  function wrap(n,pre,post){ var o=window[n]; if(typeof o!=='function') return; window[n]=function(){ try{ if(pre) pre(); }catch(e){} var r=o.apply(this,arguments); try{ if(post) post(); }catch(e){} return r; }; }
+  var LK='qa_last_group';
+  wrap('populateQaGroups', null, function(){
+    var s=document.getElementById('qaGroup'); if(!s) return; var v=null; try{ v=localStorage.getItem(LK); }catch(e){}
+    if(v && Array.prototype.some.call(s.options,function(o){ return o.value===v; })){ s.value=v; if(typeof qaToggleNewGroup==='function') qaToggleNewGroup(); }
+  });
+  wrap('saveQuickAdd', function(){ var s=document.getElementById('qaGroup'); if(s && s.value && s.value!=='new'){ try{ localStorage.setItem(LK, s.value); }catch(e){} } }, null);
+  function apply(on){ document.body.classList.toggle('focus-mode', !!on); var b=document.getElementById('bnFocus'); if(b){ b.classList.toggle('on-focus', !!on); b.querySelector('span').textContent = on ? '🙈' : '👁️'; } }
+  function init(){
+    var nav=document.getElementById('bnav'); if(!nav) return;
+    var b=document.createElement('button'); b.type='button'; b.id='bnFocus'; b.className='nofocus'; b.innerHTML='<span>👁️</span>تركيز';
+    b.onclick=function(){ var on=!document.body.classList.contains('focus-mode'); apply(on); try{ localStorage.setItem('focus_mode', on?'1':'0'); }catch(e){} };
+    nav.appendChild(b);
+    var on=false; try{ on=localStorage.getItem('focus_mode')==='1'; }catch(e){} apply(on);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<script>
+/* 8529: ٧) رأس المال: الرقم كبير والتفاصيل بزرار ٨) أقسام الإعدادات بتتقفل (والبحث بيفتح المطابق) */
+(function(){
+  function init(){
+    var card=document.getElementById('yrCap');
+    if(card && !document.getElementById('capDetBtn')){
+      var m=card.querySelector('.zk-main'); if(m){
+        var b=document.createElement('button'); b.type='button'; b.id='capDetBtn'; b.className='cap-det-btn'; b.textContent='📈 عرض التفاصيل';
+        b.onclick=function(e){ e.stopPropagation(); var o=card.classList.toggle('cap-det-open'); b.textContent=o?'🔼 إخفاء التفاصيل':'📈 عرض التفاصيل'; };
+        m.parentNode.insertBefore(b, m.nextSibling);
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#settingsOverlay .settings-section'), function(sec){
+      var h=sec.firstElementChild; if(!h || h.tagName!=='H4') return;
+      sec.classList.add('collapsible','sec-collapsed');
+      h.addEventListener('click', function(){ sec.classList.toggle('sec-collapsed'); });
+    });
+    document.addEventListener('input', function(e){
+      if(!e.target || e.target.id!=='setSearch') return;
+      var q=e.target.value.trim();
+      Array.prototype.forEach.call(document.querySelectorAll('#settingsOverlay .settings-section.collapsible'), function(sec){ if(q) sec.classList.remove('sec-collapsed'); else sec.classList.add('sec-collapsed'); });
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
 </script>
 </body>
 </html>
