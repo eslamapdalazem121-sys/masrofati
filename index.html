@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-08.8530">
+<meta name="app-version" content="2026-12-08.8531">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -22055,7 +22055,7 @@ try{vaultIcoRender(settings)}catch(e){}
 <script>
 /* 8523: رجوع/إغلاق بزرار الموبايل بدل ✕ ورجوع + بحث في الإعدادات */
 (function(){
-  var stack=[], skip=0, OV='.modal-overlay';
+  var stack=[], skip=0, OV='.modal-overlay, .gp';   /* 8530: صفحات .gp (زي إجمالي منصرف الزكاة) بقت بتتسجّل في سجل الرجوع */
   function oid(n){ return n.id || ('ov' + Array.prototype.indexOf.call(document.querySelectorAll(OV), n)); }
   function pushed(id){ if(stack.indexOf(id) < 0){ stack.push(id); try{ location.hash = 'v-' + id; }catch(e){ try{ history.pushState({hw:id}, ''); }catch(e2){} } } }
   function popped(id){ var k = stack.indexOf(id); if(k >= 0){ stack.splice(k, 1); skip++; setTimeout(function(){ skip = 0; }, 700); try{ history.back(); }catch(e){ skip = 0; } } }
@@ -22067,7 +22067,7 @@ try{vaultIcoRender(settings)}catch(e){}
       if(t.id === 'detail'){
         var was = old && !/display\s*:\s*none/.test(old), now = t.style.display !== 'none';
         if(!was && now) evs.push(['push', 'detail']); else if(was && !now) evs.push(['pop', 'detail']);
-      } else if(t.classList && t.classList.contains('modal-overlay')){
+      } else if(t.classList && (t.classList.contains('modal-overlay') || t.classList.contains('gp'))){
         var w = old.split(/\s+/).indexOf('open') >= 0, n = t.classList.contains('open');
         if(!w && n) evs.push(['push', oid(t)]); else if(w && !n) evs.push(['pop', oid(t)]);
       }
@@ -22085,7 +22085,7 @@ try{vaultIcoRender(settings)}catch(e){}
   function closeIt(id){
     if(id === 'detail'){ try{ showMonths(); }catch(e){} return; }
     var o = document.getElementById(id) || document.querySelectorAll(OV)[+id.slice(2)]; if(!o) return;
-    var sels = ['.fs-close', '.settings-page-head .back', '.ys-back', '.btn-cancel', '[onclick*="close"]', '[onclick*="cancel"]'], b = null;
+    var sels = ['.fs-close', '.gp-back', '.settings-page-head .back', '.ys-back', '.btn-cancel', '[onclick*="close"]', '[onclick*="cancel"]'], b = null;
     for(var i = 0; i < sels.length && !b; i++) b = o.querySelector(sels[i]);
     try{ if(b) b.click(); }catch(e){}
     if(o.classList.contains('open')) o.classList.remove('open');
