@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-08.8529">
+<meta name="app-version" content="2026-12-08.8530">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -22060,15 +22060,26 @@ try{vaultIcoRender(settings)}catch(e){}
   function pushed(id){ if(stack.indexOf(id) < 0){ stack.push(id); try{ location.hash = 'v-' + id; }catch(e){ try{ history.pushState({hw:id}, ''); }catch(e2){} } } }
   function popped(id){ var k = stack.indexOf(id); if(k >= 0){ stack.splice(k, 1); skip++; setTimeout(function(){ skip = 0; }, 700); try{ history.back(); }catch(e){ skip = 0; } } }
   var mo = new MutationObserver(function(list){
+    /* 8530: لو نافذة اتقفلت وصفحة الشهر اتفتحت في نفس اللحظة (الضغط على شهر من المصروفات الشهرية) نستبدل خانة السجل بدل back() + hash اللي كانوا بيتصادموا ويقفلوا التطبيق */
+    var evs = [];
     list.forEach(function(r){
       var t = r.target, old = r.oldValue || '';
       if(t.id === 'detail'){
         var was = old && !/display\s*:\s*none/.test(old), now = t.style.display !== 'none';
-        if(!was && now) pushed('detail'); else if(was && !now) popped('detail');
+        if(!was && now) evs.push(['push', 'detail']); else if(was && !now) evs.push(['pop', 'detail']);
       } else if(t.classList && t.classList.contains('modal-overlay')){
         var w = old.split(/\s+/).indexOf('open') >= 0, n = t.classList.contains('open');
-        if(!w && n) pushed(oid(t)); else if(w && !n) popped(oid(t));
+        if(!w && n) evs.push(['push', oid(t)]); else if(w && !n) evs.push(['pop', oid(t)]);
       }
+    });
+    var swap = evs.some(function(e){ return e[0] === 'push' && e[1] === 'detail'; }) && evs.some(function(e){ return e[0] === 'pop' && e[1] !== 'detail' && stack.indexOf(e[1]) >= 0; });
+    evs.forEach(function(e){
+      if(e[0] === 'pop'){
+        if(swap && e[1] !== 'detail'){ var k = stack.indexOf(e[1]); if(k >= 0) stack.splice(k, 1); }
+        else popped(e[1]);
+      } else if(swap && e[1] === 'detail'){
+        if(stack.indexOf('detail') < 0){ stack.push('detail'); try{ history.replaceState(null, '', location.pathname + location.search + '#v-detail'); }catch(e2){ try{ location.hash = 'v-detail'; }catch(e3){} } }
+      } else pushed(e[1]);
     });
   });
   function closeIt(id){
