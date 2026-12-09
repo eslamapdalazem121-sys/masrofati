@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-09.8547">
+<meta name="app-version" content="2026-12-09.8548">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -11958,14 +11958,14 @@ function renderCapGold(){
   const soldP = (mvs || capIsPast()) ? [] : (Array.isArray(data.goldSales) ? data.goldSales : []).filter(q=> q && q.piece).map(q=> Object.assign({}, q.piece, {__sale: q}));
   const arr = sortDescByDate(all.concat(soldP)).filter(x=> {
     const k = Number(x.karat) || 0, okK = !_cgFk || (_cgFk === 'other' ? !(k === 24 || k === 21 || k === 18) : k === _cgFk);
-    return okK && (!_cgFu || cgUseOf(x) === _cgFu);
+    return okK && (!_cgFu || cgUseOf(x) === _cgFu) && (!window._cgIco || x.ico === window._cgIco);
   });
   box.innerHTML = arr.length ? '' : '<div style="color:var(--muted);font-size:12px;text-align:center;">لا توجد قطع ذهب' + ((_cgFk || _cgFu) ? ' بهذا الفلتر' : ' بعد') + '</div>';
   arr.forEach(x=>{
     if(x.__sale){ box.appendChild(gsSoldCard(x)); return; }
     const d = document.createElement('div'); d.className = 'gi-row gd-pc ' + (cgUseOf(x) === 'jewel' ? 'jw' : 'sv'); d.dataset.id = x.id; d.dataset.grp = x.grp || '';
     d.innerHTML = '<div class="pc-top"><span class="pc-ic"></span><div class="pc-nm"><b class="pc-name"></b><small class="pc-tags"></small></div><b class="pc-val"></b><div class="pc-acts"><button type="button">✏️</button><button type="button">🗑</button><button type="button" class="pc-sell" aria-label="بيع القطعة" title="بيع القطعة">🏷️</button></div></div><div class="pc-grid"></div>';
-    d.querySelector('.pc-ic').textContent = cgUseOf(x) === 'jewel' ? '💍' : '🪙';
+    { const _ic = d.querySelector('.pc-ic'), _ci = (typeof gdIcoGet === 'function') ? gdIcoGet(x.ico) : null; if(_ci){ _ic.innerHTML = gdIcoSvg(_ci.ico); _ic.classList.add('pc-ic3d'); } else _ic.textContent = cgUseOf(x) === 'jewel' ? '💍' : '🪙'; }
     d.querySelector('.pc-name').textContent = x.name; edAdd(d.querySelector('.pc-name'), x);
     d.querySelector('.pc-tags').textContent = 'عيار ' + toArabicDigits(x.karat || '') + ' · ' + fmt(x.grams) + ' جم · ' + (cgUseOf(x) === 'jewel' ? 'زينة' : 'ادخار');
     if(x.date) d.querySelector('.pc-nm').appendChild(gsDtLine(x.date, entryTimeTxt(x), '🛒 اشتريت'));
@@ -12004,6 +12004,7 @@ function saveCapGold(){
   if(!n || g <= 0 || pr <= 0){ showToast('اكتب اسم القطعة والوزن وثمن الجرام', false); return; }
   if(mvEd()){ const dv = document.getElementById('cgDate').value; if(dv && dv > mvInputDate()){ showToast('التاريخ لازم يكون في اليوم المعروض أو قبله', false); return; } }
   const rec = {name: n, cat: 'gold', karat: Number(document.getElementById('cgKarat').value), grams: g, ppg: pr, use: _cgUse, grp: document.getElementById('cgGrp').value || undefined, amount: cgInt(g * pr), date: inputValueToDate(document.getElementById('cgDate').value, Date.now())};
+  if(window._cgIco) rec.ico = window._cgIco;
   if(_cgEditId && _gsEdSale){ const sl = gsSaleById(_gsEdSale); if(sl){ sl.piece = Object.assign({}, sl.piece, rec, {id: sl.pid, edAt: Date.now()}); sl.name = rec.name; sl.karat = rec.karat; sl.grams = rec.grams; sl.cost = rec.amount; sl.buyT = opsMs(rec.date) || 0; sl.use = rec.use; sl.ppgSell = rec.grams > 0 ? Math.round((Number(sl.amount) || 0) / rec.grams * 100) / 100 : 0; save(); cgReset(); renderCapGold(); showToast('تم حفظ التعديل', true); return; } }
   if(_cgEditId){ const x = capList().find(z=> z.id === _cgEditId); if(x){ delete x.grp; rec.edAt = Date.now(); Object.assign(x, rec); } }
   else capList().push(Object.assign({id: uid()}, rec));
@@ -22302,7 +22303,7 @@ function openGdPc(){ try{ document.getElementById('gdPcOverlay').classList.add('
 function closeGdPc(){ try{ document.getElementById('gdPcOverlay').classList.remove('open'); }catch(e){} }
 function gdGo(k){
   try{
-    if(k==='mine'){ openGdPc(); return; }
+    if(k==='mine'){ window._cgIco = null; try{ renderCapGold(); }catch(e){} openGdPc(); return; }
     if(k==='price'){ openGdPr(); return; }
     var t;
     if(k==='price'){ if(typeof _glPanelOpen!=='undefined' && !_glPanelOpen) glPanelToggle(); t=document.getElementById('glHead'); }
@@ -22418,6 +22419,132 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
     };
   });
   setInterval(check, 250); check();
+})();
+</script>
+<script>
+/* 8548: أيقونات ذهب مخصصة (+) — ١٢ شكل مجسم (عملات / سبائك / مشغولات) */
+(function(){
+  var _n = 0;
+  var ICONS = [
+    ['coin','عملة'],['stack','عملات مكدسة'],['pound','جنيه ذهب'],['bar','سبيكة'],['bars','سبائك'],['ring','خاتم'],
+    ['bands','دبل'],['necklace','سلسلة'],['bracelet','أسورة'],['earrings','حلق'],['heart','قلب'],['star','نجمة']
+  ];
+  function defs(p){
+    return '<defs><linearGradient id="'+p+'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#d9930b"/></linearGradient>'
+      + '<radialGradient id="'+p+'b" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff7c2"/><stop offset=".45" stop-color="#ffd54a"/><stop offset="1" stop-color="#b87400"/></radialGradient>'
+      + '<linearGradient id="'+p+'c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d49a10"/><stop offset="1" stop-color="#7a4d00"/></linearGradient>'
+      + '<linearGradient id="'+p+'d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset="1" stop-color="#f2b705"/></linearGradient>'
+      + '<radialGradient id="'+p+'g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#9fe0ff"/><stop offset="1" stop-color="#2a7fc4"/></radialGradient></defs>';
+  }
+  function body(k,p){
+    var A='url(#'+p+'a)', B='url(#'+p+'b)', C='url(#'+p+'c)', D='url(#'+p+'d)', G='url(#'+p+'g)';
+    var sh='<ellipse cx="32" cy="59" rx="22" ry="3" fill="rgba(90,55,0,.25)"/>';
+    var hi='fill="none" stroke="rgba(255,255,255,.75)" stroke-linecap="round"';
+    switch(k){
+      case 'coin': return sh+'<circle cx="32" cy="32" r="26" fill="'+C+'"/><circle cx="32" cy="31" r="24" fill="'+B+'"/><circle cx="32" cy="31" r="17" fill="none" stroke="#b87400" stroke-width="2" opacity=".7"/><path d="M22 24a13 13 0 0 1 12-7" '+hi+' stroke-width="3"/><text x="32" y="38" text-anchor="middle" font-size="20" font-weight="900" fill="#9a6200" font-family="Arial">G</text>';
+      case 'stack': var s=sh; [44,33,22].forEach(function(y){ s+='<rect x="11" y="'+y+'" width="42" height="9" rx="2" fill="'+C+'"/><ellipse cx="32" cy="'+(y+9)+'" rx="21" ry="6" fill="'+C+'"/><ellipse cx="32" cy="'+y+'" rx="21" ry="6.5" fill="'+D+'" stroke="#b87400" stroke-width="1"/>'; }); return s+'<path d="M18 21q8-5 16-4" '+hi+' stroke-width="2.4"/>';
+      case 'pound': return sh+'<circle cx="32" cy="32" r="26" fill="'+C+'" stroke="#8a5a00" stroke-dasharray="2 2" stroke-width="1.2"/><circle cx="32" cy="31" r="23" fill="'+B+'"/><circle cx="32" cy="31" r="15" fill="none" stroke="#b87400" stroke-width="2" opacity=".7"/><text x="32" y="39" text-anchor="middle" font-size="22" font-weight="900" fill="#9a6200" font-family="Tajawal,Arial">ج</text><path d="M18 22a16 16 0 0 1 14-9" '+hi+' stroke-width="3"/>';
+      case 'bar': return sh+'<polygon points="9,38 55,38 55,52 9,52" fill="'+A+'"/><polygon points="9,38 55,38 47,24 17,24" fill="'+D+'" stroke="#b87400" stroke-width="1"/><polygon points="55,38 55,52 59,48 59,34" fill="'+C+'"/><polygon points="47,24 55,38 59,34 51,22" fill="#e0a30c"/><text x="32" y="49" text-anchor="middle" font-size="9" font-weight="900" fill="#8a5a00" font-family="Arial">999.9</text><path d="M19 28h22" '+hi+' stroke-width="2"/>';
+      case 'bars': return sh+'<polygon points="4,44 36,44 36,54 4,54" fill="'+A+'"/><polygon points="4,44 36,44 31,35 9,35" fill="'+D+'" stroke="#b87400" stroke-width=".8"/><polygon points="36,44 36,54 40,51 40,41" fill="'+C+'"/><polygon points="28,36 60,36 60,46 28,46" fill="'+A+'"/><polygon points="28,36 60,36 55,27 33,27" fill="'+D+'" stroke="#b87400" stroke-width=".8"/><polygon points="60,36 60,46 63,43 63,33" fill="'+C+'"/><polygon points="16,28 44,28 44,38 16,38" fill="'+A+'" opacity="0"/><polygon points="14,26 46,26 46,36 14,36" fill="none"/><polygon points="16,18 44,18 49,27 11,27" fill="'+D+'" stroke="#b87400" stroke-width=".8"/><polygon points="11,27 49,27 49,35 11,35" fill="'+A+'"/><polygon points="49,27 49,35 52,32 52,24" fill="'+C+'"/>';
+      case 'ring': return sh+'<ellipse cx="32" cy="40" rx="19" ry="16" fill="none" stroke="'+C+'" stroke-width="9"/><ellipse cx="32" cy="39" rx="19" ry="16" fill="none" stroke="'+B+'" stroke-width="6"/><path d="M17 33a17 14 0 0 1 12-8" '+hi+' stroke-width="2.4"/><polygon points="32,5 42,14 32,26 22,14" fill="'+G+'" stroke="#2a7fc4" stroke-width="1"/><polygon points="32,5 36,14 32,26 28,14" fill="rgba(255,255,255,.45)"/>';
+      case 'bands': return sh+'<ellipse cx="23" cy="38" rx="14" ry="15" fill="none" stroke="'+C+'" stroke-width="8"/><ellipse cx="23" cy="37" rx="14" ry="15" fill="none" stroke="'+B+'" stroke-width="5"/><ellipse cx="41" cy="32" rx="14" ry="15" fill="none" stroke="'+C+'" stroke-width="8"/><ellipse cx="41" cy="31" rx="14" ry="15" fill="none" stroke="'+B+'" stroke-width="5"/><path d="M30 22a12 12 0 0 1 10-7" '+hi+' stroke-width="2.2"/>';
+      case 'necklace': return sh+'<path d="M8 8Q10 40 32 42Q54 40 56 8" fill="none" stroke="'+C+'" stroke-width="5" stroke-dasharray="4 2.2" stroke-linecap="round"/><path d="M8 7Q10 39 32 41Q54 39 56 7" fill="none" stroke="'+B+'" stroke-width="3" stroke-dasharray="4 2.2" stroke-linecap="round"/><circle cx="32" cy="49" r="9" fill="'+C+'"/><circle cx="32" cy="48" r="8" fill="'+B+'"/><circle cx="32" cy="48" r="3.4" fill="'+G+'"/>';
+      case 'bracelet': return sh+'<ellipse cx="32" cy="36" rx="25" ry="15" fill="none" stroke="'+C+'" stroke-width="10"/><ellipse cx="32" cy="35" rx="25" ry="15" fill="none" stroke="'+B+'" stroke-width="7"/><ellipse cx="32" cy="35" rx="25" ry="15" fill="none" stroke="#b87400" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round"/><path d="M12 27q10-8 24-8" '+hi+' stroke-width="2.4"/>';
+      case 'earrings': var e=sh; [19,45].forEach(function(x){ e+='<circle cx="'+x+'" cy="9" r="4.2" fill="none" stroke="'+C+'" stroke-width="2.4"/><path d="M'+x+' 13v6" stroke="'+C+'" stroke-width="2.4"/><path d="M'+x+' 19c-9 6-11 14-8 20a10 10 0 0 0 16 0c3-6 1-14-8-20z" fill="'+C+'"/><path d="M'+x+' 19c-8 6-10 13-7 19a9 9 0 0 0 14 0c3-6 1-13-7-19z" fill="'+B+'"/><circle cx="'+x+'" cy="35" r="3" fill="'+G+'"/>'; }); return e;
+      case 'heart': return sh+'<path d="M32 56C6 38 8 12 23 12c5 0 9 3 9 7 0-4 4-7 9-7 15 0 17 26-9 44z" fill="'+C+'"/><path d="M32 53C9 36 11 14 23 14c5 0 9 3 9 7 0-4 4-7 9-7 12 0 14 22-9 39z" fill="'+B+'"/><path d="M16 20q3-5 8-4" '+hi+' stroke-width="3"/><circle cx="32" cy="34" r="4.5" fill="'+G+'"/>';
+      case 'star': return sh+'<polygon points="32,3 40,22 61,24 45,38 50,59 32,48 14,59 19,38 3,24 24,22" fill="'+C+'"/><polygon points="32,6 39,23 58,25 44,37 48,55 32,46 16,55 20,37 6,25 25,23" fill="'+B+'"/><path d="M24 23l8-14" '+hi+' stroke-width="2.6"/>';
+    }
+    return sh;
+  }
+  function svg(k){ var p='gi'+(++_n)+'_'; return '<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">'+defs(p)+body(k,p)+'</svg>'; }
+  window.gdIcoSvg = svg;
+  window.gdIcoList = ICONS;
+  function list(){ try{ if(!Array.isArray(data.goldIcons)) data.goldIcons = []; return data.goldIcons; }catch(e){ return []; } }
+  window.gdIcoGet = function(id){ if(!id) return null; var a = list(); for(var i=0;i<a.length;i++) if(a[i].id === id) return a[i]; return null; };
+
+  /* ---------- CSS ---------- */
+  var st = document.createElement('style'); st.id = 'gdIco8548';
+  st.textContent = '.gd-tabs{flex-wrap:wrap;row-gap:12px;} .gd-tabs button{flex:1 1 28%;position:relative;} .gd-tabs .gdi-ed{position:absolute;top:0;left:6px;font-size:13px;background:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3);}'
+    + '.gd-tabs .gdi-plus .gdt-coin{display:flex;align-items:center;justify-content:center;} .gd-tabs .gdi-plus .gdt-coin svg{width:100%;height:100%;}'
+    + '.pc-ic.pc-ic3d{display:inline-block;width:34px;height:34px;} .pc-ic.pc-ic3d svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(120,76,0,.35));}'
+    + '#gdIcoOverlay .modal-box{max-width:420px;} #gdIcoOverlay .btn-save{background:linear-gradient(180deg,#34d399,#12b27a) !important;color:#fff !important;} #gdIcoOverlay .gdi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;} #gdIcoOverlay .gdi-opt{border:2px solid transparent;border-radius:14px;background:var(--card,#fff);padding:6px 2px 4px;cursor:pointer;font:inherit;font-size:11px;font-weight:700;color:var(--text,#222);display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 2px 6px rgba(0,0,0,.12);} #gdIcoOverlay .gdi-opt span{display:block;width:46px;height:46px;} #gdIcoOverlay .gdi-opt.on{border-color:#12b27a;background:rgba(18,178,122,.1);}'
+    + '#gdIcoBar{display:none;align-items:center;gap:8px;margin:6px 4px 10px;padding:8px 12px;border-radius:14px;background:rgba(255,213,74,.25);font-weight:800;font-size:calc(14px * var(--fs,1));} #gdIcoBar.on{display:flex;} #gdIcoBar .gdi-b3{width:30px;height:30px;flex:0 0 30px;} #gdIcoBar button{margin-inline-start:auto;border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer;background:#fff;}';
+  document.head.appendChild(st);
+
+  /* ---------- نافذة إنشاء/تعديل الأيقونة ---------- */
+  var ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'gdIcoOverlay'; ov.style.zIndex = '130';
+  ov.innerHTML = '<div class="modal-box"><h3 id="gdiTitle" style="margin:0 0 6px;text-align:center;">➕ أيقونة ذهب جديدة</h3><div class="field"><label>الاسم</label><input type="text" id="gdiName" placeholder="مثلاً: سبايك، دبل، سلاسل" maxlength="24"></div><label style="font-weight:800;font-size:13px;">اختار الشكل</label><div class="gdi-grid" id="gdiGrid"></div><div class="modal-actions"><button type="button" class="btn-cancel" onclick="gdIcoClose()">إلغاء</button><button type="button" class="btn-save" onclick="gdIcoSave()">💾 حفظ</button></div><button type="button" id="gdiDel" class="btn-cancel" style="display:none;width:100%;margin-top:8px;color:#c62828;" onclick="gdIcoDel()">🗑 حذف الأيقونة</button></div>';
+  document.body.appendChild(ov);
+  var _sel = 'coin', _edit = null;
+  function gridRender(){
+    var g = document.getElementById('gdiGrid'); g.innerHTML = '';
+    ICONS.forEach(function(it){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'gdi-opt' + (it[0] === _sel ? ' on' : '');
+      b.innerHTML = '<span>' + svg(it[0]) + '</span>' + it[1];
+      b.onclick = function(){ _sel = it[0]; gridRender(); };
+      g.appendChild(b);
+    });
+  }
+  window.gdIcoOpen = function(id){
+    _edit = id || null; var c = id ? window.gdIcoGet(id) : null;
+    _sel = c ? c.ico : 'coin';
+    document.getElementById('gdiName').value = c ? c.name : '';
+    document.getElementById('gdiTitle').textContent = c ? '✏️ تعديل الأيقونة' : '➕ أيقونة ذهب جديدة';
+    document.getElementById('gdiDel').style.display = c ? 'block' : 'none';
+    gridRender(); ov.classList.add('open');
+  };
+  window.gdIcoClose = function(){ ov.classList.remove('open'); };
+  window.gdIcoSave = function(){
+    var n = document.getElementById('gdiName').value.trim();
+    if(!n){ try{ showToast('اكتب اسم الأيقونة', false); }catch(e){} return; }
+    var a = list();
+    if(_edit){ var c = window.gdIcoGet(_edit); if(c){ c.name = n; c.ico = _sel; } }
+    else a.push({id: 'gi' + Date.now().toString(36) + Math.floor(Math.random() * 99), name: n, ico: _sel});
+    try{ save(); }catch(e){}
+    gdIcoClose(); gdIcoTiles(); try{ renderCapGold(); }catch(e){}
+    try{ showToast('تم حفظ الأيقونة', true); }catch(e){}
+  };
+  window.gdIcoDel = function(){
+    if(!_edit) return; var a = list();
+    data.goldIcons = a.filter(function(x){ return x.id !== _edit; });
+    if(window._cgIco === _edit) window._cgIco = null;
+    try{ save(); }catch(e){}
+    gdIcoClose(); gdIcoTiles(); try{ renderCapGold(); }catch(e){}
+  };
+  /* ---------- البلاطات في صفحة الذهب ---------- */
+  window.gdIcoTiles = function(){
+    var t = document.querySelector('#capGoldOverlay .gd-tabs'); if(!t) return;
+    Array.prototype.slice.call(t.querySelectorAll('.gdi-c, .gdi-plus')).forEach(function(n){ n.remove(); });
+    list().forEach(function(c){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'gdi-c'; b.setAttribute('aria-label', c.name);
+      b.innerHTML = '<span class="gdt-coin">' + svg(c.ico) + '</span>';
+      b.appendChild(document.createTextNode(c.name));
+      var ed = document.createElement('span'); ed.className = 'gdi-ed'; ed.textContent = '✏️';
+      ed.onclick = function(e){ e.stopPropagation(); gdIcoOpen(c.id); };
+      b.appendChild(ed);
+      b.onclick = function(){ gdIcoList(c.id); };
+      t.appendChild(b);
+    });
+    var p = document.createElement('button'); p.type = 'button'; p.className = 'gdi-plus'; p.setAttribute('aria-label', 'أيقونة جديدة');
+    var pid = 'gp' + (++_n) + '_';
+    p.innerHTML = '<span class="gdt-coin"><svg viewBox="0 0 64 64" aria-hidden="true">' + defs(pid) + '<ellipse cx="32" cy="59" rx="20" ry="3" fill="rgba(90,55,0,.25)"/><circle cx="32" cy="32" r="26" fill="url(#' + pid + 'c)"/><circle cx="32" cy="31" r="24" fill="url(#' + pid + 'b)"/><path d="M32 18v26M19 31h26" stroke="#8a5a00" stroke-width="7" stroke-linecap="round"/><path d="M32 18v26M19 31h26" stroke="#fff3a8" stroke-width="3.4" stroke-linecap="round"/></svg></span>أيقونة جديدة';
+    p.onclick = function(){ gdIcoOpen(); };
+    t.appendChild(p);
+  };
+  window.gdIcoList = function(id){ window._cgIco = id; try{ renderCapGold(); }catch(e){} try{ openGdPc(); }catch(e){} };
+  window.gdIcoBarRender = function(){
+    var host = document.querySelector('#gdPcOverlay .modal-box'); if(!host) return;
+    var bar = document.getElementById('gdIcoBar');
+    if(!bar){ bar = document.createElement('div'); bar.id = 'gdIcoBar'; var top = host.querySelector('.gd-top'); if(top && top.nextSibling) host.insertBefore(bar, top.nextSibling); else host.appendChild(bar); }
+    var c = window._cgIco ? window.gdIcoGet(window._cgIco) : null;
+    if(!c){ bar.className = ''; bar.innerHTML = ''; window._cgIco = null; return; }
+    bar.className = 'on'; bar.innerHTML = '<span class="gdi-b3">' + svg(c.ico) + '</span><span></span>';
+    bar.children[1].textContent = c.name + ' — القطع الجديدة هتتسجّل بالأيقونة دي';
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '✕ عرض الكل'; b.onclick = function(){ window._cgIco = null; renderCapGold(); }; bar.appendChild(b);
+  };
+  var _rc = window.renderCapGold;
+  window.renderCapGold = function(){ var r = _rc.apply(this, arguments); try{ gdIcoBarRender(); }catch(e){} return r; };
+  gdIcoTiles();
 })();
 </script>
 </body>
