@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-09.8553">
+<meta name="app-version" content="2026-12-09.8554">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -22423,7 +22423,7 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
 </script>
 <script>
 /* 8548: أيقونات ذهب مخصصة (+) — ١٢ شكل مجسم (عملات / سبائك / مشغولات) */
-/* 8553: سبيكة ١٠ و٢٠ جرام بتظهر لوحدها كبلاطات في صفحة الذهب */
+/* 8554: رجوع لنسخة ٨٥٥٢ (من غير إضافة تلقائية للبلاطات لأنها كانت بتمسح البيانات في ٨٥٥٣) */
 /* 8552: سبائك قائمة وأكبر وكاملة (من غير قص) + سبيكة ١٠ و٢٠ جرام */
 /* 8551: إخفاء علامة القلم من فوق أيقونات الذهب */
 /* 8550: + سبيكة أونصة معلّقة بسلسلة (حلقة تعليق) */
@@ -22531,7 +22531,6 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
   };
   /* ---------- البلاطات في صفحة الذهب ---------- */
   window.gdIcoTiles = function(){
-    try{ if(!data.goldSeed8553){ var _a = list(); [['gi_b10','سبيكة ١٠ جرام','b10'],['gi_b20','سبيكة ٢٠ جرام','b20']].forEach(function(x){ var ex = _a.some(function(y){ return y.ico === x[2]; }); if(!ex) _a.push({id:x[0], name:x[1], ico:x[2]}); }); data.goldSeed8553 = 1; try{ save(); }catch(e){} } }catch(e){}
     var t = document.querySelector('#capGoldOverlay .gd-tabs'); if(!t) return;
     Array.prototype.slice.call(t.querySelectorAll('.gdi-c, .gdi-plus')).forEach(function(n){ n.remove(); });
     list().forEach(function(c){
