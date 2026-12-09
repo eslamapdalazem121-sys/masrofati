@@ -713,7 +713,7 @@ h1{
 }
 #settingsOverlay.open{align-items:stretch; justify-content:stretch; padding:0; z-index:300; background:var(--bg); backdrop-filter:none;}
 #settingsOverlay .modal-box.settings-page, #backupOverlay .modal-box.settings-page{
-  position:fixed; inset:0; width:auto; max-width:none; height:auto; max-height:none;
+  position:fixed; inset:0; width:auto; max-width:none; height:auto; max-height:none; min-height:100vh; min-height:100lvh;
   border-radius:0; margin:0; padding:0; border:none; box-shadow:none; background:var(--bg);
   display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box;
 }
@@ -3213,12 +3213,13 @@ button,input,select,textarea,optgroup{font-family:inherit;}
 .zkdone-btn{width:100%;}
 @keyframes zkdonePop{0%{transform:scale(.2) rotate(-12deg); opacity:0;} 100%{transform:scale(1) rotate(0); opacity:1;}}
 /* 8326: المؤشر المزدوج (الذهب العالمي + أرباحي) */
-#capGoldOverlay .gdual{margin:10px 0 4px; padding:8px 10px; border-radius:18px; background:rgba(255,255,255,.62); box-shadow:inset 0 2px 0 rgba(255,255,255,.7), 0 4px 0 rgba(90,63,0,.18); color:#3b2a00;}
-#capGoldOverlay .gdual .gd-r + .gd-r{margin-top:8px; padding-top:8px; border-top:1px dashed rgba(90,63,0,.3);}
-#capGoldOverlay .gdual .gd-h{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-weight:800; font-size:calc(13px * var(--fs,1));}
-#capGoldOverlay .gdual .gd-h small{font-weight:600; opacity:.7;} #capGoldOverlay .gdual .gd-h b{font-size:calc(17px * var(--fs,1)); direction:ltr;} #capGoldOverlay .gdual .gd-h b small{font-size:.7em; opacity:1; margin-inline-start:4px;}
-#capGoldOverlay .gdual svg{display:block; width:100%; height:auto; overflow:visible; margin-top:4px; color:#3b2a00;}
-#capGoldOverlay .gdual .gd-zcap{font-size:calc(11.5px * var(--fs,1));} #capGoldOverlay .gdual .cz-ch.up{color:#1f4fd8 !important;} #capGoldOverlay .gdual .cz-ch.dn{color:#c92a2a !important;}
+.gd-pr-ind{margin:6px 0 12px;}
+.gdual{margin:10px 0 4px; padding:8px 10px; border-radius:18px; background:rgba(255,255,255,.62); box-shadow:inset 0 2px 0 rgba(255,255,255,.7), 0 4px 0 rgba(90,63,0,.18); color:#3b2a00;}
+.gdual .gd-r + .gd-r{margin-top:8px; padding-top:8px; border-top:1px dashed rgba(90,63,0,.3);}
+.gdual .gd-h{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-weight:800; font-size:calc(13px * var(--fs,1));}
+.gdual .gd-h small{font-weight:600; opacity:.7;} .gdual .gd-h b{font-size:calc(17px * var(--fs,1)); direction:ltr;} .gdual .gd-h b small{font-size:.7em; opacity:1; margin-inline-start:4px;}
+.gdual svg{display:block; width:100%; height:auto; overflow:visible; margin-top:4px; color:#3b2a00;}
+.gdual .gd-zcap{font-size:calc(11.5px * var(--fs,1));} .gdual .cz-ch.up{color:#1f4fd8 !important;} .gdual .cz-ch.dn{color:#c92a2a !important;}
 .cz-live{color:#e03131; font-weight:900; font-size:.9em; animation:czLiveBlink 1.4s ease-in-out infinite;}
 @keyframes czLiveBlink{0%,100%{opacity:1;} 50%{opacity:.35;}}
 svg.zig-live .cm-zl{animation:none !important; stroke-dasharray:none !important;}
@@ -4408,10 +4409,6 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
       <small>إجمالي الذهب الآن</small>
       <b class="gd-big" id="cgTotal">0</b>
       <svg id="glZig" class="gd-zig" viewBox="0 0 300 56" role="img" aria-label="قيمة الذهب"></svg><div id="glZigCap" class="gd-zcap"></div>
-      <div class="gdual" id="gdual">
-        <div class="gd-r"><div class="gd-h"><span>🌍 الذهب العالمي <small>(دولار/أونصة)</small></span><b id="gdXv"></b></div><svg id="gdXz" viewBox="0 0 300 56" role="img" aria-label="سعر الذهب العالمي"></svg><div id="gdXc" class="gd-zcap"></div></div>
-        <div class="gd-r"><div class="gd-h"><span>💰 أرباحي من الذهب</span><b id="gdPv"></b></div><svg id="gdPz" viewBox="0 0 300 56" role="img" aria-label="أرباحي"></svg><div id="gdPc" class="gd-zcap"></div></div>
-      </div>
       <div class="gd-mini">
         <div><small>⚖️ الوزن</small><b id="cgGrams">0</b></div>
         <div><small>🛒 الشراء</small><b id="glBuy">0</b></div>
@@ -4460,6 +4457,12 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
   <div class="modal-box gd">
     <button type="button" class="fs-close" onclick="closeGdPr()" aria-label="رجوع">✕</button>
     <div class="gd-top"><h3>📈 أسعار الذهب</h3></div>
+    <div class="gd-pr-ind">
+      <div class="gdual" id="gdual">
+        <div class="gd-r"><div class="gd-h"><span>🌍 الذهب العالمي <small>(دولار/أونصة)</small></span><b id="gdXv"></b></div><svg id="gdXz" viewBox="0 0 300 56" role="img" aria-label="سعر الذهب العالمي"></svg><div id="gdXc" class="gd-zcap"></div></div>
+        <div class="gd-r"><div class="gd-h"><span>💰 أرباحي من الذهب</span><b id="gdPv"></b></div><svg id="gdPz" viewBox="0 0 300 56" role="img" aria-label="أرباحي"></svg><div id="gdPc" class="gd-zcap"></div></div>
+      </div>
+    </div>
     <div class="gl-panel gd-panel">
       <div class="gl-head" id="glHead" onclick="glPanelToggle()"><span class="gd-hl"><span class="plus-badge pb-teal pb-sm in-card" id="glPanelPlus"></span><b>📈 سعر الجرام اليوم</b></span><button type="button" class="mini-btn" id="glRefreshBtn" onclick="event.stopPropagation(); goldLiveRefresh(true)">🔄 تحديث</button></div>
       <div class="gl-sumline" id="glSumLine" style="display:none;"></div>
@@ -11686,7 +11689,7 @@ async function goldTick(){
   }catch(e){}
   _glTickBusy = false;
 }
-function goldScreenOpen(){ const o = document.getElementById('capGoldOverlay'); return !!(o && o.classList.contains('open')); }
+function goldScreenOpen(){ const o = document.getElementById('capGoldOverlay'), q = document.getElementById('gdPrOverlay'); return !!((o && o.classList.contains('open')) || (q && q.classList.contains('open'))); }
 async function glDiagnose(){
   const el = document.getElementById('glDiag'); if(!el) return;
   el.style.display = ''; el.style.whiteSpace = 'pre-line'; el.textContent = '⏳ بيفحص المصادر...';
@@ -15377,7 +15380,7 @@ window.__afterStart = function(){
   updateCloudUI();
   cloudInit();
   try{ setInterval(zigLiveLoop, 6000); }catch(e){}
-  try{ setInterval(function(){ var b = document.getElementById('gdXz'), ov = document.getElementById('capGoldOverlay'); if(b && !b.firstChild && ov && ov.classList.contains('open')) gdualRender(); }, 1000); }catch(e){}
+  try{ setInterval(function(){ var b = document.getElementById('gdXz'), ov = document.getElementById('gdPrOverlay'); if(b && !b.firstChild && ov && ov.classList.contains('open')) gdualRender(); }, 1000); }catch(e){}
   try{ setInterval(function(){ if(document.visibilityState === 'visible') checkForNewVersion(); }, 20*60*1000); document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') checkForNewVersion(); }); }catch(e){}
   window.addEventListener('online', ()=>{ if(cloud.sdk && cloud.user) cloudSync('online'); else if(!cloud.sdk) cloudInit(); else cloudMaybeShowGate(); updateCloudUI(); });
   window.addEventListener('offline', ()=>{ cloudSetStatus(null, false); updateCloudUI(); });
@@ -22291,7 +22294,7 @@ try{vaultIcoRender(settings)}catch(e){}
 #capGoldOverlay.mv-ro ~ #gdPcOverlay .gd-add,#capGoldOverlay.mv-ro ~ #gdPcOverlay details.gd-grp,#capGoldOverlay.mv-ro ~ #gdPcOverlay #cgForm,#capGoldOverlay.mv-ro ~ #gdPcOverlay .pc-acts,#capGoldOverlay.mv-ed ~ #gdPcOverlay details.gd-grp{display:none !important;}
 </style>
 <script>
-function openGdPr(){ try{ if(typeof _glPanelOpen!=='undefined' && !_glPanelOpen) glPanelToggle(); }catch(e){} try{ document.getElementById('gdPrOverlay').classList.add('open'); }catch(e){} }
+function openGdPr(){ try{ if(typeof _glPanelOpen!=='undefined' && !_glPanelOpen) glPanelToggle(); }catch(e){} try{ document.getElementById('gdPrOverlay').classList.add('open'); }catch(e){} try{ setTimeout(gdualRender, 30); }catch(e){} }
 function closeGdPr(){ try{ document.getElementById('gdPrOverlay').classList.remove('open'); }catch(e){} }
 function openGdPc(){ try{ document.getElementById('gdPcOverlay').classList.add('open'); }catch(e){} }
 function closeGdPc(){ try{ document.getElementById('gdPcOverlay').classList.remove('open'); }catch(e){} }
