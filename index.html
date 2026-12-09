@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-08.8542">
+<meta name="app-version" content="2026-12-09.8547">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -713,7 +713,7 @@ h1{
 }
 #settingsOverlay.open{align-items:stretch; justify-content:stretch; padding:0; z-index:300; background:var(--bg); backdrop-filter:none;}
 #settingsOverlay .modal-box.settings-page, #backupOverlay .modal-box.settings-page{
-  position:fixed; inset:0; width:auto; max-width:none; height:auto; max-height:none; min-height:100vh; min-height:100lvh;
+  position:fixed; inset:0; width:auto; max-width:none; height:auto; max-height:none;
   border-radius:0; margin:0; padding:0; border:none; box-shadow:none; background:var(--bg);
   display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box;
 }
@@ -2969,6 +2969,7 @@ html{ overscroll-behavior:none; }
 /* ترتيب الأيقونات في الصفحة الأولى: ١ تحت بعض / ٢ جنب بعض / ٤ في صف (الاختيار من الإعدادات) */
 #homeExtras{display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:center; max-width:640px; margin-inline:auto; --hc:1;}
 #homeExtras.hcols-2{--hc:2;}
+#homeExtras.hcols-3{--hc:3;}
 #homeExtras.hcols-4{--hc:4;}
 #homeExtras > *{flex:0 0 100%; min-width:0; box-sizing:border-box;}
 #homeExtras > .cap-hero-wrap{flex:0 0 calc(100% / var(--hc)); max-width:calc(100% / var(--hc)); margin:0;}
@@ -2977,6 +2978,7 @@ html{ overscroll-behavior:none; }
 #homeExtras .cap-hero .ch-ico{width:78.7%; height:auto; aspect-ratio:1 / 1;}
 #homeExtras .cap-hero .ch-lbl{text-align:center; line-height:1.3; padding:0 2px;}
 #homeExtras.hcols-2 .cap-hero .ch-lbl{font-size:calc(14px * var(--fs,1));}
+#homeExtras.hcols-3 .cap-hero .ch-lbl{font-size:calc(12.5px * var(--fs,1));}
 #homeExtras.hcols-4 .cap-hero .ch-lbl{font-size:calc(11.5px * var(--fs,1));}
 
 /* ===== YEAR PLAIN START ===== */
@@ -5300,9 +5302,9 @@ window.addEventListener('load', function(){ setTimeout(function(){ try{ if(setti
       <details class="ico-grp ico-adv"><summary>📏 الأحجام وأشكال البطاقات وترتيب الصفحة الأولى</summary><div class="ico-body">
 <details class="ico-grp"><summary>🔲 ترتيب الأيقونات في الصفحة الأولى</summary><div class="ico-body">
 <div class="opt-row" id="optHomeCols" data-nosound>
-        <button type="button" class="opt-chip" data-val="1" onclick="nfSet('homeCols',1)">⬇️ تحت بعض</button><button type="button" class="opt-chip" data-val="2" onclick="nfSet('homeCols',2)">▦ ٢ جنب بعض</button><button type="button" class="opt-chip" data-val="4" onclick="nfSet('homeCols',4)">↔️ الأربعة في صف</button>
+        <button type="button" class="opt-chip" data-val="1" onclick="nfSet('homeCols',1)">⬇️ تحت بعض</button><button type="button" class="opt-chip" data-val="2" onclick="nfSet('homeCols',2)">▦ ٢ جنب بعض</button><button type="button" class="opt-chip" data-val="3" onclick="nfSet('homeCols',3)">▥ ٣ جنب بعض</button><button type="button" class="opt-chip" data-val="4" onclick="nfSet('homeCols',4)">↔️ الأربعة في صف</button>
       </div>
-      <div class="nf-sub" style="margin-top:8px;">«تحت بعض»: أيقونة في كل صف · «٢ جنب بعض»: اتنين في الصف · «الأربعة في صف»: كلهم جنب بعض في صف واحد</div>
+      <div class="nf-sub" style="margin-top:8px;">«تحت بعض»: أيقونة في كل صف · «٢ جنب بعض»: اتنين في الصف · «٣ جنب بعض»: تلاتة في الصف · «الأربعة في صف»: كلهم جنب بعض في صف واحد</div>
       </div></details>
 <details class="ico-grp"><summary>💼 رأس المال — الحجم والبطاقة</summary><div class="ico-body">
 <div class="opt-row" id="optCapIcon" data-nosound>
@@ -17799,12 +17801,12 @@ function closeMsHero(){
 try{ localStorage.removeItem('masrofati_caphero_pos'); }catch(e){}
 
 /* ===== ترتيب أيقونات الصفحة الأولى: ١ تحت بعض / ٢ جنب بعض / ٤ في صف ===== */
-function homeColsKey(s){ var n = Number(s && s.homeCols); return (n === 2 || n === 4) ? n : 1; }
-function homeColsTxt(s){ var n = homeColsKey(s); return 'الترتيب: ' + (n === 2 ? '٢ جنب بعض' : (n === 4 ? '٤ في صف' : 'تحت بعض')); }
+function homeColsKey(s){ var n = Number(s && s.homeCols); return (n === 2 || n === 3 || n === 4) ? n : 1; }
+function homeColsTxt(s){ var n = homeColsKey(s); return 'الترتيب: ' + (n === 2 ? '٢ جنب بعض' : (n === 3 ? '٣ جنب بعض' : (n === 4 ? '٤ في صف' : 'تحت بعض'))); }
 function homeColsApply(s){
   s = s || settings; var n = homeColsKey(s);
   var h = document.getElementById('homeExtras');
-  if(h){ h.classList.remove('hcols-1', 'hcols-2', 'hcols-4'); h.classList.add('hcols-' + n); }
+  if(h){ h.classList.remove('hcols-1', 'hcols-2', 'hcols-3', 'hcols-4'); h.classList.add('hcols-' + n); }
   var o = document.getElementById('optHomeCols');
   if(o) Array.prototype.forEach.call(o.children, function(c){ c.classList.toggle('active', Number(c.getAttribute('data-val')) === n); });
   try{ if(window.__homeRefresh) window.__homeRefresh(); }catch(e){}
