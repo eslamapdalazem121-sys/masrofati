@@ -22380,6 +22380,8 @@ body:not(.bn-on) #zkaChip{bottom:calc(38px + env(safe-area-inset-bottom,0px)) !i
 body.bn-on #detail{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));}
 body.bn-on .modal-overlay.bn-page .modal-box{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)) !important;}
 body.bn-on .gp.bn-page{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+/* 8545: الإعدادات والنسخ الاحتياطي فوق الشريط السفلي (z-index أعلى) فمفيش داعي لمسافة ٩٠ تحت زرار الحفظ */
+body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-page .modal-box{padding-bottom:0 !important;}
 </style>
 <script>
 /* 8542: الشريط السفلي يظهر في الصفحات الداخلية بس ومخفي في الرئيسية */
