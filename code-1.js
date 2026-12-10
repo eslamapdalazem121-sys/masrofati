@@ -583,12 +583,7 @@ function load(){
   const years = Object.keys(data).map(Number).filter(n=> !isNaN(n));
   let storedYear = null;
   try{ storedYear = Number(localStorage.getItem('budget_current_year')) || null; }catch(e){}
-  currentYear = (storedYear && data[storedYear]) ? storedYear
-    : (years.length ? Math.max(...years) : new Date().getFullYear());
-  // لما تبدأ سنة جديدة: بتتفتح لوحدها وبتكمّل على رأس مال السنة اللي قبلها (٢٠٢٦ ← ٢٠٢٧ وهكذا)
-  { const ry = new Date().getFullYear(), my = years.length ? Math.max(...years) : null;
-    if(my !== null && ry > my){ data[ry] = data[ry] || {}; if(currentYear === my){ currentYear = ry; try{ localStorage.setItem('budget_current_year', String(ry)); }catch(e){} } } }
-
+  { const ry = new Date().getFullYear(); data[ry] = data[ry] || {}; currentYear = ry; try{ localStorage.setItem('budget_current_year', String(ry)); }catch(e){} }
   ensureAllYears();
   try{ bankChgMigrate(); }catch(e){}
   try{ bankPiasterMigrate(); }catch(e){}
@@ -9494,7 +9489,7 @@ function applyImportedData(incoming){
   }
   ensureAllYears();
   const importedYears = Object.keys(data).map(Number).filter(n=>!isNaN(n));
-  if(importedYears.length) setCurrentYear(Math.max(...importedYears));
+  if(importedYears.length){ const ry = new Date().getFullYear(); setCurrentYear(importedYears.indexOf(ry) > -1 ? ry : Math.max(...importedYears)); }
   save();
   showMonths();
 }
