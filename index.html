@@ -19,6 +19,43 @@
       ks.forEach(function(k2){ try{ si.call(raw, NS + k2, gi.call(raw, k2)); }catch(e){} });
       si.call(raw, FLAG, '1');
     }
+    /* 8563: لو النسخة دي فاضية، نجيب البيانات من أكبر نسخة سابقة على نفس الرابط (مرة واحدة، من غير ما نمسح القديم) */
+    var REC = NS + '__rec8563';
+    if(gi.call(raw, REC) === null){
+      var DK = 'budget_data_v1', score = function(v){ if(!v) return 0; if(v.indexOf('ENC1:') === 0) return v.length > 6000 ? v.length / 1000 : 0; return (v.match(/"type":"expense"/g) || []).length; };
+      if(!score(gi.call(raw, NS + DK)) && gi.call(raw, NS + 'masrofati_enc_v1') === null){
+        var all = [], n1 = lenD.get.call(raw), best = null, bs = 0;
+        for(i = 0; i < n1; i++) all.push(ke.call(raw, i));
+        all.forEach(function(a){
+          var pre = null, c;
+          if(a === DK) pre = '';
+          else if(a.indexOf('av:') === 0 && a.slice(-DK.length - 1) === '|' + DK && a !== NS + DK) pre = a.slice(0, -DK.length);
+          if(pre === null) return;
+          c = score(gi.call(raw, a)); if(c > bs){ bs = c; best = pre; }
+        });
+        if(best !== null) all.forEach(function(a){
+          var name;
+          if(best === ''){ if(a.indexOf('av:') === 0) return; name = a; }
+          else { if(a.indexOf(best) !== 0) return; name = a.slice(best.length); }
+          if(name.indexOf('__') === 0 || name === 'budget_backups_local_v1') return;
+          try{ si.call(raw, NS + name, gi.call(raw, a)); }catch(e){}
+        });
+      }
+      try{ si.call(raw, REC, '1'); }catch(e){}
+    }
+    /* 8563: لو مساحة التخزين امتلت، نقلّل نسخ الاحتياطي القديمة في النسخ التانية (آخر نسخة بتفضل) */
+    window.avFreeSpace = function(){
+      var a = [], j, n2 = lenD.get.call(raw);
+      for(j = 0; j < n2; j++) a.push(ke.call(raw, j));
+      a.forEach(function(q){
+        if(q.indexOf('budget_backups_local_v1') < 0 || q === NS + 'budget_backups_local_v1') return;
+        try{
+          var l = JSON.parse(gi.call(raw, q)); if(!Array.isArray(l)) return;
+          var good = l.filter(function(b){ return b && b.entries > 0; });
+          si.call(raw, q, JSON.stringify(good.slice(-1)));
+        }catch(e){}
+      });
+    };
     function own(){ var a = [], j, kk, n = lenD.get.call(raw); for(j = 0; j < n; j++){ kk = ke.call(raw, j); if(kk && kk.indexOf(NS) === 0 && kk !== FLAG) a.push(kk.slice(NS.length)); } return a; }
     P.getItem = function(key){ return this === raw ? gi.call(this, NS + key) : gi.apply(this, arguments); };
     P.setItem = function(key, v){ return this === raw ? si.call(this, NS + key, v) : si.apply(this, arguments); };
@@ -149,7 +186,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-10.8561">
+<meta name="app-version" content="2026-12-10.8563">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -6969,7 +7006,14 @@ function save(){
   try{ autoIncSync(); }catch(e){}
   try{ opsDiff(); }catch(e){ console.error('ops', e); }
   try{ localStorage.setItem('budget_data_v1', JSON.stringify(data)); }
-  catch(e){ console.error('save failed', e); }
+  catch(e){
+    console.error('save failed', e);
+    try{ window.avFreeSpace(); localStorage.setItem('budget_data_v1', JSON.stringify(data)); }
+    catch(e2){
+      try{ const l = readLocalBackups(); localStorage.removeItem('budget_backups_local_v1'); localStorage.setItem('budget_data_v1', JSON.stringify(data)); writeLocalBackups(l.slice(-1)); }
+      catch(e3){ try{ showToast('⚠️ مساحة التخزين مليانة، التعديل ما اتحفظش. صدّر ملف نسخة احتياطية', false); }catch(_){} }
+    }
+  }
   scheduleDbPush();
   try{ if(typeof renderZkPlan === 'function') renderZkPlan(); }catch(e){}   // 8517: أي حفظ (صرف/إضافة زكاة من أي مكان) يحدّث قسط الزكاة الشهري لحظيًا
   if(typeof window.__onDataSaved === 'function'){ try{ window.__onDataSaved(); }catch(e){} }
@@ -15195,6 +15239,7 @@ async function cloudReconcile(remote){
     return 'pushed';
   }
   const rt = Number(remote.updatedAt) || 0;
+  if(!hasUserData() && !(data.capital || []).length && st === 0){ await cloudApplyRemote(remote); return 'pulled'; }   // 8563: جهاز فاضي ما يمسحش الحساب
   if(rt === st && lt <= st) return 'same';
   if(st === 0 && hasUserData()){
     if(cloud.pendingChoice) return 'asked';
@@ -15598,6 +15643,7 @@ let _backupRunning = false;
 async function runBackup(opts){
   opts = opts || {};
   if(_backupRunning) return {busy:true};
+  if(!hasUserData() && !(data.capital || []).length) return {empty:true, skipped:true};   // 8563: ممنوع نسخة فاضية
   _backupRunning = true;
   try{
     const hash = simpleHash(JSON.stringify(data));
@@ -15841,6 +15887,7 @@ async function backupNow(){
   const r = await runBackup({auto:false, force:true});
   if(btn){ btn.disabled = false; btn.textContent = '📦 خد نسخة احتياطية الآن'; }
   if(r.ok) showToast(r.where === 'account' ? 'تم حفظ النسخة في حسابك ✅' : 'تم حفظ النسخة على جهازك ✅', true);
+  else if(r.empty) showToast('مفيش بيانات لسه، فما اتعملتش نسخة فاضية', false);
   else if(r.busy) showToast('فيه نسخة شغالة دلوقتي، استنى ثواني', false);
   else showToast('تعذّر حفظ النسخة — جرّب "تصدير كملف"', false);
   renderBackupPage();
@@ -16756,6 +16803,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
       setTimeout(function(){ if(g.parentNode) g.parentNode.removeChild(g); el.classList.remove('hc-ph'); }, 175);
     } else { if(g && g.parentNode) g.parentNode.removeChild(g); el.classList.remove('hc-ph'); }
     if(dropped){ commit(s0); vib(10); }
+    if(dropped && s0.kind === 'gdtabs' && s0.el && s0.el.classList && s0.el.classList.contains('gdi-c') && Math.hypot((s0.lastX || 0) - s0.sx, (s0.lastY || 0) - s0.sy) < 14 && window.gdIcoMenuShow){ try{ window.gdIcoMenuShow(s0.el); }catch(e){} }   /* ٨٥٦٢: ضغطة مطوّلة بدون تحريك = قايمة تعديل/حذف */
     else if(s0.kind !== 'home'){ /* ألغينا: نرجّع العرض زي ما هو */ try{ if(s0.cross){ (s0.parent.closest && s0.parent.closest('#cgList')) ? renderCapGold() : renderCapMoney(); } else commit({parent: s0.parent, kind: s0.kind}); }catch(e){} }
   }
   function cancel(){ if(st && st.timer) clearTimeout(st.timer); if(st && !st.active) st = null; else finish(false); }
@@ -22546,19 +22594,16 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
       try{ save(); }catch(e){} gdIcoTiles(); try{ renderCapGold(); }catch(e){}
     });
   };
-  function attachLong(b, c){
-    var tm = null, fired = false, x0 = 0, y0 = 0;
-    function cancel(){ if(tm){ clearTimeout(tm); tm = null; } }
-    b.addEventListener('pointerdown', function(e){ fired = false; x0 = e.clientX; y0 = e.clientY; cancel();
-      tm = setTimeout(function(){ tm = null; fired = true; _menuId = c.id; try{ if(document.body.classList.contains('hc-dragging') && window.__mvAbort) window.__mvAbort(); }catch(_){} try{ if(navigator.vibrate) navigator.vibrate(25); }catch(_){}
-        menu.classList.add('on'); var r = b.getBoundingClientRect(), w = menu.offsetWidth || 190;
-        menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
-        menu.style.top = Math.max(8, Math.min(window.innerHeight - 70, r.top + r.height / 2 - 20)) + 'px'; }, 550); });
-    b.addEventListener('pointermove', function(e){ if(tm && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) cancel(); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ b.addEventListener(ev, cancel); });
-    b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-    b.addEventListener('click', function(e){ if(fired){ e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
-  }
+  /* ٨٥٦٢: القايمة (تعديل/حذف) بتظهر لما تسيب الأيقونة بعد ضغطة مطوّلة من غير تحريك؛ والتحريك بالسحب من نظام الترتيب العام */
+  function attachLong(b, c){ b.addEventListener('contextmenu', function(e){ e.preventDefault(); }); }
+  window.gdIcoMenuShow = function(b){
+    var id = b && b.dataset ? b.dataset.id : null; if(!id || !window.gdIcoGet(id)) return;
+    _menuId = id; try{ if(navigator.vibrate) navigator.vibrate(25); }catch(_){}
+    menu.style.pointerEvents = 'none'; setTimeout(function(){ menu.style.pointerEvents = ''; }, 600);   /* عشان لمسة الإفلات ما تضغطش زرار القايمة بالغلط */
+    menu.classList.add('on'); var r = b.getBoundingClientRect(), w = menu.offsetWidth || 190;
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    menu.style.top = Math.max(8, Math.min(window.innerHeight - 70, r.top + r.height / 2 - 20)) + 'px';
+  };
 
   /* ---------- نافذة إنشاء/تعديل الأيقونة ---------- */
   var ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'gdIcoOverlay'; ov.style.zIndex = '130';
