@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استرجاع البيانات</title>
+<style>body{font-family:sans-serif;padding:16px;background:#f4f4f4;color:#222}button{width:100%;padding:16px;margin:6px 0;font-size:17px;border:0;border-radius:12px;background:#1b7f4b;color:#fff}a{display:block;text-align:center;padding:14px;font-size:17px}</style>
+<h2>استرجاع البيانات</h2><div id="out"></div><a href="./">فتح التطبيق</a>
+<script>
+var NS='av:'+location.pathname.replace(/[^\/]*$/,'')+'|', DK='budget_data_v1', found=[];
+function count(d){return (JSON.stringify(d).match(/"type":"expense"/g)||[]).length}
+function add(d,at){try{var n=count(d); if(n) found.push({d:d,n:n,at:at||0})}catch(e){}}
+var enc=false;
+for(var i=0;i<localStorage.length;i++){
+  var k=localStorage.key(i), v=localStorage.getItem(k)||'';
+  if(v.indexOf('ENC1:')===0){enc=true;continue}
+  try{
+    if(/budget_(data_v1|prev_snapshot_v1|before_recover)$/.test(k)){var o=JSON.parse(v); add(o.data||o, o.at)}
+    if(/budget_backups_local_v1$/.test(k)) JSON.parse(v).forEach(function(b){var p=JSON.parse(b.payload); add(p.data||p, b.at)});
+  }catch(e){}
+}
+found.sort(function(a,b){return b.n-a.n||b.at-a.at});
+var seen={}, out=document.getElementById('out');
+found=found.filter(function(f){var s=JSON.stringify(f.d); if(seen[s])return false; return seen[s]=true}).slice(0,8);
+if(!found.length) out.textContent='مفيش بيانات محفوظة على الرابط ده'+(enc?' (فيه بيانات مشفّرة)':'')+'. استورد ملف النسخة من التطبيق.';
+found.forEach(function(f){
+  var b=document.createElement('button');
+  b.textContent='استرجع '+f.n+' مصروف'+(f.at?' — '+new Date(f.at).toLocaleString('ar-EG'):'');
+  b.onclick=function(){
+    try{
+      var old=localStorage.getItem(NS+DK), s=JSON.stringify(f.d);
+      if(old && old.indexOf('"type":"expense"')>0) localStorage.setItem(NS+'budget_before_recover',old);
+      localStorage.setItem(NS+DK,s);
+      localStorage.setItem(NS+'budget_data_updated_at',String(Date.now()));
+      localStorage.removeItem(NS+'budget_cloud_synced_at');
+      localStorage.removeItem(NS+'budget_current_year');
+      out.innerHTML='<h3>تم الاسترجاع ✅ دوس «فتح التطبيق»</h3><p>لو سألك عن المزامنة اختار «ارفع اللي على جهازي».</p>';
+    }catch(e){out.textContent='المساحة مليانة، ما اتغيرش حاجة. ابعتلي صورة للرسالة دي.'}
+  };
+  out.appendChild(b);
+});
+</script></html>

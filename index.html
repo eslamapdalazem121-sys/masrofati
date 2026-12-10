@@ -186,7 +186,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-10.8563">
+<meta name="app-version" content="2026-12-10.8565">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -12749,6 +12749,7 @@ async function initSync(){
       if(remote && typeof remote.payload === 'string'){
         try{
           const parsed = JSON.parse(remote.payload);
+          if(!countExpensesInData(parsed) && countExpensesInData(data)) throw new Error('empty-remote');
           data = parsed;
           if(data['0'] && typeof data['0'] === 'object' && ('groups' in data['0'] || 'income' in data['0'])){
             data = { [new Date().getFullYear()]: data };
@@ -12776,6 +12777,7 @@ async function initSync(){
       if(remote.payload === _lastPushedPayload) return; // نفس آخر حاجة بعتناها إحنا
       try{
         const parsed = JSON.parse(remote.payload);
+        if(!countExpensesInData(parsed) && countExpensesInData(data)){ _lastPushedPayload = null; scheduleDbPush(); return; }
         data = parsed;
         if(data['0'] && typeof data['0'] === 'object' && ('groups' in data['0'] || 'income' in data['0'])){
           data = { [new Date().getFullYear()]: data };
@@ -15113,6 +15115,10 @@ function cloudReplaceData(newData){
 async function cloudApplyRemote(remote){
   const res = await decodeTransferCode(remote.blob);
   if(!res.ok) throw Object.assign(new Error('bad-remote'), {code:'app/bad-remote'});
+  /* 8565: الحساب الفاضي عمره ما يمسح بيانات الجهاز: نرفع بيانات الجهاز مكانه */
+  if(!countExpensesInData(res.data) && countExpensesInData(data)){
+    cloudSetKey(CLOUD_KEYS.updated, Date.now()); await cloudPush(); return;
+  }
   if(hasUserData()) await runBackup({auto:false, force:true}); // نسخة أمان من اللي على الجهاز قبل الاستبدال
   cloudReplaceData(res.data);
   const t = Number(remote.updatedAt) || Date.now();
@@ -22696,6 +22702,38 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
   var _rc = window.renderCapGold;
   window.renderCapGold = function(){ var r = _rc.apply(this, arguments); try{ var t = document.querySelector('#capGoldOverlay .gd-tabs'); if(t && t.querySelectorAll('.gdi-c').length !== list().length) gdIcoTiles(); }catch(e){} try{ gdIcoBarRender(); }catch(e){} return r; };
   gdIcoTiles();
+})();
+</script>
+<script>
+/* 8564: خزنة أمان تانية للبيانات (IndexedDB) منفصلة عن التخزين الأساسي */
+(function(){
+  var last = '', asked = false;
+  function db(){ return new Promise(function(ok, no){ var q = indexedDB.open('amwali_safe', 1); q.onupgradeneeded = function(){ q.result.createObjectStore('s'); }; q.onsuccess = function(){ ok(q.result); }; q.onerror = function(){ no(q.error); }; }); }
+  function io(mode, fn){ return db().then(function(d){ return new Promise(function(ok, no){ var t = d.transaction('s', mode), r = fn(t.objectStore('s')); t.oncomplete = function(){ d.close(); ok(r.result); }; t.onerror = function(){ d.close(); no(t.error); }; }); }); }
+  var key = window.AV_NS || 'main';
+  function enc(){ return window.MSR_ENC && (MSR_ENC.on || MSR_ENC.locked); }
+  function keep(){
+    try{
+      if(enc()){ io('readwrite', function(o){ return o.delete(key); }).catch(function(){}); return; }
+      if(!countExpensesInData(data)) return;            // الفاضي عمره ما يكتب فوق النسخة
+      var j = JSON.stringify(data); if(j === last) return;
+      io('readwrite', function(o){ return o.put({j:j, at:Date.now()}, key); }).then(function(){ last = j; }).catch(function(){});
+    }catch(e){}
+  }
+  function check(){
+    try{
+      if(asked || enc() || countExpensesInData(data)) return;
+      io('readonly', function(o){ return o.get(key); }).then(function(r){
+        if(!r || countExpensesInData(data)) return;
+        var d = JSON.parse(r.j); asked = true;
+        openConfirm('البيانات فاضية', 'فيه نسخة أمان فيها ' + toArabicDigits(countExpensesInData(d)) + ' مصروف. ترجّعها؟', function(){ applyImportedData(d); showToast('رجعت بياناتك ✅', true); }, 'استرجاع');
+      }).catch(function(){});
+    }catch(e){}
+  }
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  setTimeout(function(){ check(); keep(); }, 5000);
+  setInterval(keep, 5000);
+  document.addEventListener('visibilitychange', keep);
 })();
 </script>
 </body>
