@@ -178,7 +178,7 @@
     var kids = Array.prototype.filter.call(t.children, function(c){ return c.dataset && c.dataset.id; }), by = {};
     kids.forEach(function(c){ by[c.dataset.id] = c; });
     var seq = ord.filter(function(i){ return by[i]; });
-    kids.forEach(function(c){ var id = c.dataset.id; if(seq.indexOf(id) < 0){ var pi = (id !== 'plus') ? seq.indexOf('plus') : -1; if(pi > -1) seq.splice(pi, 0, id); else seq.push(id); } });
+    kids.forEach(function(c){ var id = c.dataset.id; if(seq.indexOf(id) < 0){ if(id === 'plus') seq.splice(2, 0, id); else seq.push(id); } });
     seq.forEach(function(i){ t.appendChild(by[i]); });
   };
   /* ---------- البلاطات في صفحة الذهب ---------- */
@@ -200,7 +200,7 @@
     var pid = 'gp' + (++_n) + '_';
     p.innerHTML = '<span class="gdt-coin"><svg viewBox="0 0 64 64" aria-hidden="true">' + defs(pid) + '<ellipse cx="32" cy="59" rx="20" ry="3" fill="rgba(90,55,0,.25)"/><circle cx="32" cy="32" r="26" fill="url(#' + pid + 'c)"/><circle cx="32" cy="31" r="24" fill="url(#' + pid + 'b)"/><path d="M32 18v26M19 31h26" stroke="#8a5a00" stroke-width="7" stroke-linecap="round"/><path d="M32 18v26M19 31h26" stroke="#fff3a8" stroke-width="3.4" stroke-linecap="round"/></svg></span>أيقونة جديدة';
     p.onclick = function(){ gdIcoOpen(); };
-    t.appendChild(p);
+    t.insertBefore(p, t.children[2] || null);
     try{ gdTabsOrderApply(); }catch(e){}
   };
   window.gdIcoList = function(id){ window._cgIco = id; try{ renderCapGold(); }catch(e){} try{ openGdPc(); }catch(e){} };
@@ -217,6 +217,153 @@
   };
   var _rc = window.renderCapGold;
   window.renderCapGold = function(){ var r = _rc.apply(this, arguments); try{ var t = document.querySelector('#capGoldOverlay .gd-tabs'); if(t && t.querySelectorAll('.gdi-c').length !== list().length) gdIcoTiles(); }catch(e){} try{ gdIcoBarRender(); }catch(e){} return r; };
+  /* ٨٥٧٣: أيقونة ذهبية لكل مجموعة ذهب */
+  function grps(){ try{ return capGroups('gold'); }catch(e){ return []; } }
+  function gIco(g){ if(g.ico) return g.ico; var n = g.name || ''; return /سب[اي]/.test(n) ? 'b10' : /ربع/.test(n) ? 'q2' : /نصف/.test(n) ? 'e4' : /جني/.test(n) ? 'e8' : /زين|دهب|ذهب/.test(n) ? 'necklace' : 'stack'; }
+  function sig(){ return grps().map(function(g){ return g.id + '|' + g.name + '|' + gIco(g); }).join(); }
+  var _sig = '';
+  var tiles0 = window.gdIcoTiles;
+  window.gdIcoTiles = function(){
+    var t = document.querySelector('#capGoldOverlay .gd-tabs'); if(!t) return;
+    t.querySelectorAll('.gdi-g').forEach(function(n){ n.remove(); });
+    tiles0(); _sig = sig();
+    grps().forEach(function(g){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'gdi-g gdi-c-like'; b.dataset.id = 'g_' + g.id; b.setAttribute('data-hold-ok', '1');
+      b.innerHTML = '<span class="gdt-coin">' + svg(gIco(g)) + '</span>'; b.appendChild(document.createTextNode(g.name));
+      b.onclick = function(){ window._cgIco = null; window._cgGrp = g.id; try{ renderCapGold(); }catch(e){} openGdPc(); };
+      t.appendChild(b);
+    });
+    try{ gdTabsOrderApply(); }catch(e){}
+  };
+  /* مرة واحدة: علامة + ترجع للصف الأول */
+  try{ if(!localStorage.getItem('gd_plus_8573')){
+    var o = (data.gdTabsOrder && data.gdTabsOrder.length) ? data.gdTabsOrder.slice() : JSON.parse(localStorage.getItem(OK_KEY) || 'null');
+    if(o){ o = o.filter(function(i){ return i !== 'plus'; }); o.splice(2, 0, 'plus'); gdTabsOrderSave(o); }
+    localStorage.setItem('gd_plus_8573', '1');
+  } }catch(e){}
+  var pick = document.createElement('div'); pick.className = 'modal-overlay'; pick.id = 'gdGrpIco'; pick.style.zIndex = '135';
+  pick.innerHTML = '<div class="modal-box" style="max-width:420px;max-height:88vh;overflow-y:auto;"><h3 style="margin:0 0 6px;text-align:center;">🖼️ أيقونة المجموعة</h3><div class="gdi-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;"></div><div class="modal-actions"><button type="button" class="btn-cancel">إلغاء</button></div></div>';
+  document.body.appendChild(pick);
+  pick.querySelector('.btn-cancel').onclick = function(){ pick.classList.remove('open'); };
+  function pickOpen(id){
+    var g = grps().filter(function(x){ return x.id === id; })[0]; if(!g) return;
+    var box = pick.querySelector('.gdi-grid'); box.innerHTML = '';
+    ICONS.forEach(function(it){
+      var b = document.createElement('button'); b.type = 'button'; b.style.cssText = 'border:2px solid ' + (it[0] === gIco(g) ? '#d9930b' : 'transparent') + ';border-radius:14px;background:var(--card,#fff);color:var(--text,#222);font:inherit;font-size:11px;font-weight:700;padding:6px 2px;';
+      b.innerHTML = '<span style="display:block;width:64px;height:64px;margin:auto;">' + svg(it[0]) + '</span>' + it[1];
+      b.onclick = function(){ g.ico = it[0]; try{ save(); }catch(e){} pick.classList.remove('open'); gdIcoTiles(); try{ showToast('تم حفظ أيقونة المجموعة', true); }catch(e){} };
+      box.appendChild(b);
+    });
+    pick.classList.add('open');
+  }
+  var gst = document.createElement('style'); document.head.appendChild(gst);
+  var gcss = document.createElement('style'); gcss.textContent = '.gd-tabs .gdi-g .gdt-coin{width:calc(76px * var(--fs,1));height:calc(76px * var(--fs,1));} .gdg-btn{display:block;width:100%;margin:6px 0 10px;border:0;border-radius:14px;padding:10px;font:inherit;font-weight:800;background:linear-gradient(180deg,#ffe98a,#e5ae2c);color:#4a3200;box-shadow:0 4px 0 #a87a10;}'; document.head.appendChild(gcss);
+  function grpUi(){
+    var id = window._cgGrp, g = grps().filter(function(x){ return x.id === id; })[0]; if(!g) id = window._cgGrp = null;
+    gst.textContent = id ? '#cgList .cap-grp-wrap:not([data-gkey="' + id + '"]){display:none !important;}' : '';
+    document.querySelectorAll('#cgList .cap-grp-wrap').forEach(function(w){
+      var k = w.dataset.gkey; if(!k || w.querySelector(':scope > .gdg-btn') || !grps().some(function(x){ return x.id === k; })) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'gdg-btn'; b.textContent = '🖼️ أيقونة المجموعة';
+      b.onclick = function(){ pickOpen(k); }; w.insertBefore(b, w.children[1] || null);
+    });
+    var bar = document.getElementById('gdIcoBar');
+    if(g && bar){ bar.className = 'on'; bar.innerHTML = '<span class="gdi-b3">' + svg(gIco(g)) + '</span><span></span>'; bar.children[1].textContent = g.name;
+      var x = document.createElement('button'); x.type = 'button'; x.textContent = '✕ عرض الكل'; x.onclick = function(){ window._cgGrp = null; renderCapGold(); }; bar.appendChild(x); }
+  }
+  var rc1 = window.renderCapGold;
+  window.renderCapGold = function(){ var r = rc1.apply(this, arguments); try{ grpUi(); if(sig() !== _sig) gdIcoTiles(); }catch(e){} return r; };
+  ['gdGo','gdIcoList','closeGdPc'].forEach(function(n){
+    function wrap(){ var f = window[n]; if(typeof f !== 'function') return; window[n] = function(){ window._cgGrp = null; gst.textContent = ''; var r = f.apply(this, arguments); if(n === 'gdGo') try{ renderCapGold(); }catch(e){} return r; }; }
+    if(n === 'gdIcoList') wrap(); else setTimeout(wrap, 0);
+  });
+  var tap = window.cgUseTap;
+  if(tap) window.cgUseTap = function(){ var r = tap.apply(this, arguments); var s2 = document.getElementById('cgGrp'); if(window._cgGrp && s2) s2.value = window._cgGrp; return r; };
+  /* ٨٥٧٤: كل مجموعة وتحتها أيقوناتها + ضغطة مطوّلة على المجموعة (تعديل/حذف) */
+  function ownerOf(c){
+    var gs = grps(), has = function(id){ return gs.some(function(g){ return g.id === id; }); };
+    if(c.grp === 'none') return ''; if(c.grp && has(c.grp)) return c.grp;
+    var n = {}, best = ''; try{ goldPieces().forEach(function(x){ if(x.ico === c.id && has(x.grp)){ n[x.grp] = (n[x.grp] || 0) + 1; if(!best || n[x.grp] > n[best]) best = x.grp; } }); }catch(e){}
+    if(best) return best;
+    var jew = /ring|bands|necklace|bracelet|earrings|heart|star|b31h/.test(c.ico) || /سلسل|غوايش|خاتم|دبل|تعليق|حلق/.test(c.name);
+    var re = jew ? /زين|مشغول/ : /^(b\d|bar|s\d)/.test(c.ico) ? /سب[اي]/ : /جني|عمل/;
+    var g = gs.filter(function(x){ return re.test(x.name); })[0]; return g ? g.id : '';
+  }
+  function layout(){
+    var t = document.querySelector('#capGoldOverlay .gd-tabs'); if(!t) return;
+    t.querySelectorAll('.gdg-other').forEach(function(n){ n.remove(); });
+    var kids = Array.prototype.slice.call(t.children), by = {}, rest = [];
+    list().forEach(function(c){ by[c.id] = ownerOf(c); });
+    var heads = kids.filter(function(k){ return k.classList.contains('gdi-g'); });
+    var icons = kids.filter(function(k){ return k.classList.contains('gdi-c'); });
+    heads.forEach(function(h){ t.appendChild(h); icons.forEach(function(i){ if('g_' + by[i.dataset.id] === h.dataset.id) t.appendChild(i); }); });
+    rest = icons.filter(function(i){ return !by[i.dataset.id]; });
+    if(rest.length && heads.length){ var d = document.createElement('div'); d.className = 'gdg-other'; d.textContent = 'أيقونات من غير مجموعة'; t.appendChild(d); }
+    rest.forEach(function(i){ t.appendChild(i); });
+  }
+  var ap0 = window.gdTabsOrderApply; window.gdTabsOrderApply = function(){ ap0(); layout(); };
+  var sv0 = window.gdTabsOrderSave; window.gdTabsOrderSave = function(ids){ sv0(ids); setTimeout(layout, 220); };
+  var lcss = document.createElement('style');
+  lcss.textContent = '.gd-tabs .gdi-g{grid-column:1/-1;flex-direction:row !important;justify-content:center !important;align-items:center;gap:12px;margin-top:8px;font-size:1.1em;} .gd-tabs .gdi-g .gdt-coin{margin:0 !important;width:calc(58px * var(--fs,1));height:calc(58px * var(--fs,1));} .gdg-other{grid-column:1/-1;text-align:center;font-weight:800;color:var(--muted);margin-top:8px;}';
+  document.head.appendChild(lcss);
+  var show0 = window.gdIcoMenuShow;
+  window.gdIcoMenuShow = function(b){
+    var id = b && b.dataset ? b.dataset.id : ''; if(id.indexOf('g_') !== 0) return show0(b);
+    _menuId = id; try{ if(navigator.vibrate) navigator.vibrate(25); }catch(_){}
+    menu.style.pointerEvents = 'none'; setTimeout(function(){ menu.style.pointerEvents = ''; }, 600);
+    menu.classList.add('on'); var r = b.getBoundingClientRect(), w = menu.offsetWidth || 190;
+    menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    menu.style.top = Math.max(8, Math.min(window.innerHeight - 70, r.top + r.height / 2 - 20)) + 'px';
+  };
+  [['.m-ed', function(g){ openCapGrp(g); var o = document.getElementById('capGrpOverlay'); if(o) o.style.zIndex = '140'; }], ['.m-del', function(g){ _capGrpId = g; deleteCapGrp(); }]].forEach(function(p){
+    var btn = menu.querySelector(p[0]), old = btn.onclick;
+    btn.onclick = function(){ if(String(_menuId).indexOf('g_') === 0){ var g = _menuId.slice(2); menuHide(); p[1](g); } else old(); };
+  });
+  var f = document.createElement('div'); f.className = 'field'; f.innerHTML = '<label>المجموعة</label><select id="gdiGrp"></select>';
+  ov.querySelector('.field').after(f);
+  var sel = f.querySelector('select');
+  var open0 = window.gdIcoOpen; window.gdIcoOpen = function(id){
+    open0(id); var c = id ? window.gdIcoGet(id) : null; sel.innerHTML = '';
+    [{id: '', name: 'تلقائي'}].concat(grps(), [{id: 'none', name: 'من غير مجموعة'}]).forEach(function(g){ var o = document.createElement('option'); o.value = g.id; o.textContent = g.name; sel.appendChild(o); });
+    sel.value = (c && c.grp) || '';
+  };
+  var save0 = window.gdIcoSave; window.gdIcoSave = function(){
+    var n = document.getElementById('gdiName').value.trim(); var id = _edit; save0(); if(!n) return;
+    var a = list(), c = id ? window.gdIcoGet(id) : a[a.length - 1];
+    if(c){ c.grp = sel.value; try{ save(); }catch(e){} bkPersist(); gdIcoTiles(); }
+  };
+  var tap2 = window.cgUseTap;
+  if(tap2) window.cgUseTap = function(){ var r = tap2.apply(this, arguments); var c = window._cgIco ? window.gdIcoGet(window._cgIco) : null, s3 = document.getElementById('cgGrp'); if(c && s3 && ownerOf(c)) s3.value = ownerOf(c); return r; };
+  /* ٨٥٧٥: مربع المجموعة أصغر + تغيير الأيقونة من تعديل المجموعة + إظهار/إخفاء المربعات */
+  var c5 = document.createElement('style');
+  c5.textContent = '.gd-tabs .gdi-g{justify-self:center;width:50% !important;padding:3px 8px !important;gap:6px;margin-top:6px;font-size:.85em;border-radius:12px !important;} .gd-tabs .gdi-g .gdt-coin{width:calc(30px * var(--fs,1)) !important;height:calc(30px * var(--fs,1)) !important;}';
+  document.head.appendChild(c5);
+  pick.style.zIndex = '150';
+  var go = document.getElementById('capGrpOverlay');
+  if(go){
+    var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'gdg-btn'; cb.id = 'gdgChange'; cb.textContent = '🖼️ تغيير الأيقونة';
+    cb.onclick = function(){ pickOpen(_capGrpId); };
+    var act = go.querySelector('.modal-actions'); act.parentNode.insertBefore(cb, act);
+    var oc = window.openCapGrp; window.openCapGrp = function(id){ oc(id); cb.style.display = grps().some(function(g){ return g.id === id; }) ? 'block' : 'none'; };
+  }
+  var bx = document.createElement('style'); document.head.appendChild(bx);
+  function boxOn(k){ try{ return localStorage.getItem(k) !== '0'; }catch(e){ return true; } }
+  function boxApply(){
+    var off = '{background:transparent !important;border-color:transparent !important;box-shadow:none !important;}';
+    bx.textContent = (boxOn('gd_box_ico') ? '' : '#capGoldOverlay .gd-tabs button:not(.gdi-g)' + off) + (boxOn('gd_box_grp') ? '' : '#capGoldOverlay .gd-tabs button.gdi-g' + off);
+  }
+  var rg = document.getElementById('gdzRange'), host = rg && rg.closest('details');
+  if(host){
+    var dt = document.createElement('details'); dt.className = 'ico-grp';
+    dt.innerHTML = '<summary>🔲 مربعات صفحة الذهب</summary><div class="ico-body"></div>';
+    [['gd_box_ico', 'إظهار مربعات الأيقونات الذهبية'], ['gd_box_grp', 'إظهار مربعات المجموعات الذهبية']].forEach(function(o){
+      var l = document.createElement('label'); l.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 4px;font-weight:800;';
+      var i = document.createElement('input'); i.type = 'checkbox'; i.id = o[0]; i.checked = boxOn(o[0]); i.style.cssText = 'width:20px;height:20px;';
+      i.onchange = function(){ try{ localStorage.setItem(o[0], i.checked ? '1' : '0'); }catch(e){} boxApply(); };
+      l.appendChild(i); l.appendChild(document.createTextNode(o[1])); dt.lastChild.appendChild(l);
+    });
+    host.after(dt);
+  }
+  boxApply();
   gdIcoTiles();
 })();
 
@@ -237,3 +384,15 @@
 (function(){ var st = document.createElement('style'); st.id = 'gdPlus8571';
   st.textContent = '#capGoldOverlay .gd-tabs .gdi-plus .gdt-coin{width:calc(48px * var(--fs,1)) !important;height:calc(48px * var(--fs,1)) !important;}';
   document.head.appendChild(st); })();
+/* ٨٥٧٦: مربع «إجمالي الذهب الآن» ومؤشره في صفحة «ذهبي» */
+(function(){
+  var hero = document.querySelector('#capGoldOverlay .gd-hero'), box = document.querySelector('#gdPcOverlay .modal-box');
+  if(!hero || !box) return;
+  box.querySelector('.gd-top').after(hero);
+  var st = document.createElement('style');
+  st.textContent = '#gdPcOverlay .gd-hero{box-shadow:0 6px 0 rgba(160,110,10,.45),0 12px 22px rgba(60,38,0,.28),inset 0 2px 1px rgba(255,255,255,.45);flex:0 0 auto;}';
+  document.head.appendChild(st);
+  var rc = window.renderCapGold;
+  window.renderCapGold = function(){ var r = rc.apply(this, arguments); hero.style.display = (window._cgIco || window._cgGrp) ? 'none' : ''; return r; };
+  try{ renderCapGold(); }catch(e){}
+})();

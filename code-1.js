@@ -5704,7 +5704,7 @@ function glPanel(){
 }
 function renderCapGold(){
   mvBarRender();
-  const mvs = mvPast(), all = goldPieces().filter(x=> !window._cgIco || x.ico === window._cgIco), box = document.getElementById('cgList'), t = mvs ? mvs.t : capTotals();   // ٨٥٥٨: لما تفتح أيقونة (جنيه/سبيكة) تظهر بياناتها هي بس
+  const mvs = mvPast(), all = goldPieces().filter(x=> (!window._cgIco || x.ico === window._cgIco) && (!window._cgGrp || x.grp === window._cgGrp)), box = document.getElementById('cgList'), t = mvs ? mvs.t : capTotals();   // ٨٥٥٨: لما تفتح أيقونة (جنيه/سبيكة) تظهر بياناتها هي بس
   document.getElementById('cgTotal').textContent = fmt(t.gold);
   document.getElementById('cgGrams').textContent = fmt(cgRound(t.grams)) + ' جم';
   glPanel(); glInfoPanel();
@@ -5738,7 +5738,7 @@ function renderCapGold(){
   const soldP = (mvs || capIsPast()) ? [] : (Array.isArray(data.goldSales) ? data.goldSales : []).filter(q=> q && q.piece).map(q=> Object.assign({}, q.piece, {__sale: q}));
   const arr = sortDescByDate(all.concat(soldP)).filter(x=> {
     const k = Number(x.karat) || 0, okK = !_cgFk || (_cgFk === 'other' ? !(k === 24 || k === 21 || k === 18) : k === _cgFk);
-    return okK && (!_cgFu || cgUseOf(x) === _cgFu) && (!window._cgIco || x.ico === window._cgIco);
+    return okK && (!_cgFu || cgUseOf(x) === _cgFu) && (!window._cgIco || x.ico === window._cgIco) && (!window._cgGrp || x.grp === window._cgGrp);
   });
   box.innerHTML = arr.length ? '' : '<div style="color:var(--muted);font-size:12px;text-align:center;">لا توجد قطع ذهب' + ((_cgFk || _cgFu) ? ' بهذا الفلتر' : ' بعد') + '</div>';
   arr.forEach(x=>{
