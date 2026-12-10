@@ -149,7 +149,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-10.8559">
+<meta name="app-version" content="2026-12-10.8561">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -4405,7 +4405,7 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
   <div class="modal-box gd">
     <button type="button" class="fs-close" onclick="closeCapGold()" aria-label="رجوع">✕</button>
     <div class="gd-top"><h3>🪙 الذهب</h3></div>
-    <div class="gd-tabs"><button type="button" onclick="gdGo('mine')" aria-label="ذهبي"><span class="gdt-coin" id="gdtMine"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="gdCoinA" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd54a"/><stop offset=".75" stop-color="#e0a21a"/><stop offset="1" stop-color="#a86b00"/></radialGradient><linearGradient id="gdCoinB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#c88a0a"/></linearGradient></defs><ellipse cx="32" cy="57" rx="19" ry="3.5" fill="rgba(90,55,0,.25)"/><circle cx="32" cy="31" r="27" fill="#9a6200"/><circle cx="32" cy="29" r="27" fill="url(#gdCoinA)"/><circle cx="32" cy="29" r="21" fill="none" stroke="url(#gdCoinB)" stroke-width="2.2"/><circle cx="32" cy="29" r="19.5" fill="none" stroke="#b77a05" stroke-width=".8" opacity=".7"/><text x="32" y="38" text-anchor="middle" font-family="Cairo,Tahoma,Arial,sans-serif" font-weight="900" font-size="26" fill="#a86b00" opacity=".9">G</text><text x="31.3" y="37.3" text-anchor="middle" font-family="Cairo,Tahoma,Arial,sans-serif" font-weight="900" font-size="26" fill="#fff0a0">G</text><path d="M14 20 A21 21 0 0 1 30 9" fill="none" stroke="#fffbe0" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg></span>ذهبي</button><button type="button" onclick="gdGo('price')" aria-label="أسعار الذهب"><span class="gdt-coin" id="gdtPrice"></span>أسعار الذهب</button></div>
+    <div class="gd-tabs" id="gdTabsBox"><button type="button" data-id="mine" data-hold-ok="1" onclick="gdGo('mine')" aria-label="ذهبي"><span class="gdt-coin" id="gdtMine"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><defs><radialGradient id="gdCoinA" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd54a"/><stop offset=".75" stop-color="#e0a21a"/><stop offset="1" stop-color="#a86b00"/></radialGradient><linearGradient id="gdCoinB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#c88a0a"/></linearGradient></defs><ellipse cx="32" cy="57" rx="19" ry="3.5" fill="rgba(90,55,0,.25)"/><circle cx="32" cy="31" r="27" fill="#9a6200"/><circle cx="32" cy="29" r="27" fill="url(#gdCoinA)"/><circle cx="32" cy="29" r="21" fill="none" stroke="url(#gdCoinB)" stroke-width="2.2"/><circle cx="32" cy="29" r="19.5" fill="none" stroke="#b77a05" stroke-width=".8" opacity=".7"/><text x="32" y="38" text-anchor="middle" font-family="Cairo,Tahoma,Arial,sans-serif" font-weight="900" font-size="26" fill="#a86b00" opacity=".9">G</text><text x="31.3" y="37.3" text-anchor="middle" font-family="Cairo,Tahoma,Arial,sans-serif" font-weight="900" font-size="26" fill="#fff0a0">G</text><path d="M14 20 A21 21 0 0 1 30 9" fill="none" stroke="#fffbe0" stroke-width="2.4" stroke-linecap="round" opacity=".75"/></svg></span>ذهبي</button><button type="button" data-id="price" data-hold-ok="1" onclick="gdGo('price')" aria-label="أسعار الذهب"><span class="gdt-coin" id="gdtPrice"></span>أسعار الذهب</button></div>
 
     <div class="gd-hero">
       <small>إجمالي الذهب الآن</small>
@@ -12001,7 +12001,7 @@ function renderCapGold(){
     if(acts[2]) acts[2].onclick = ()=> gsOpen(x);
     box.appendChild(d);
   });
-  capGroupize(box, 'gold');
+  if(!window._cgIco) capGroupize(box, 'gold');   // ٨٥٦٠: جوه أيقونة: البطاقات بس من غير تقسيم مجموعات
 }
 function openCapGold(){ _mv = _mvPending; _mvPending = null; _mvCache = null; try{ setTimeout(goldTick, 50); }catch(e){} _cgFk = null; _cgFu = null; cgReset(); document.getElementById('glAdj').value = _glAdj.adj || ''; document.getElementById('glManual').value = _glAdj.manual || ''; document.getElementById('glSarUsd').value = _glAdj.sarUsd || ''; document.getElementById('glUsdManual').value = _glAdj.usdManual || ''; document.getElementById('glSpread').value = _glAdj.spreadSet ? _glAdj.spread : ''; renderCapGold(); document.getElementById('capGoldOverlay').classList.add('open'); }
 function closeCapGold(){ try{ closeGdPc(); }catch(e){} try{ closeGdPr(); }catch(e){} document.getElementById('capGoldOverlay').classList.remove('open'); mvAfterClose(); }
@@ -16589,7 +16589,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   var IDS = ['yiHeroWrap', 'yrGI', 'zakHeroWrap', 'yrZM', 'capHeroWrap', 'yrCap', 'msHeroWrap', 'yrMS', 'wkHeroWrap', 'vaultHeroWrap'];
   /* 8428: ترتيب أيقونات وبطاقات صفحة الزكاة */
   var ZK_BOX = {zmRowBox: 'zmrow', zmDuoBox: 'zmduo'}, ZK_KEY = {zmrow: 'zmRowOrder', zmduo: 'zmDuoOrder'};
-  function gridKind(k){ return k === 'cmokind' || k === 'cmodest' || k === 'zmrow' || k === 'zmduo'; }
+  function gridKind(k){ return k === 'cmokind' || k === 'cmodest' || k === 'zmrow' || k === 'zmduo' || k === 'gdtabs'; }
   var st = null, suppressUntil = 0, lastTouchEnd = 0;
   function allowed(){ try{ return localStorage.getItem(KEYM) !== 'off'; }catch(e){ return true; } }
   function vib(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
@@ -16601,6 +16601,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     if(p.id === 'homeExtras') return IDS.indexOf(el.id) > -1 ? 'home' : null;
     if(!el.dataset || !el.dataset.id) return null;
     if(ZK_BOX[p.id]) return ZK_BOX[p.id];
+    if(p.id === 'gdTabsBox') return 'gdtabs';   /* ٨٥٦٠: ترتيب أيقونات صفحة الذهب */
     if(p.id === 'cmBox') return 'cmblk';
     if(p.classList && p.classList.contains('cmo-wrap')) return 'cmoblk';
     if(p.id === 'cmoKinds') return 'cmokind';
@@ -16699,6 +16700,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
       else if(k === 'cmoblk'){ data.cmoBlkOrder = ids; save(); }
       else if(k === 'cmokind'){ data.cmoKindOrder = ids; save(); }
       else if(k === 'cmodest'){ data.cmoDestOrder = ids; save(); }
+      else if(k === 'gdtabs'){ if(window.gdTabsOrderSave) window.gdTabsOrderSave(ids); }
       else if(ZK_KEY[k]){ data[ZK_KEY[k]] = ids; save(); }
       else if(k === 'capgrp'){ ok = reorderSubset(capGroups(), ids); if(ok){ save(); if(p.id === 'cgList') renderCapGold(); else renderCapMoney(); } }
       else if(k === 'zk'){ ok = reorderSubset(zkGet()[_zkMode], ids); if(ok){ save(); renderZakatList(); } }
@@ -16797,6 +16799,7 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   document.addEventListener('dragstart', function(e){ if(st) e.preventDefault(); });
   window.addEventListener('blur', function(){ if(st) finish(true); });
   document.addEventListener('visibilitychange', function(){ if(document.hidden && st) finish(true); });
+  window.__mvAbort = function(){ try{ if(st) finish(false); }catch(e){} };
   /* خيار الإعدادات: تحريك مسموح / مقفول */
   function refreshChips(){ var row = document.getElementById('optMove'); if(!row) return; Array.prototype.forEach.call(row.querySelectorAll('.opt-chip'), function(b){ b.classList.toggle('active', b.getAttribute('data-val') === (allowed() ? 'on' : 'off')); }); }
   function applyMode(){ document.body.classList.toggle('mv-lock', !allowed()); refreshChips(); }
@@ -22519,6 +22522,7 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
   try{ var _v = Number(localStorage.getItem(GZ_KEY)); if(_v >= 80 && _v <= 160) gz = _v; }catch(e){}
   var st3 = document.createElement('style'); st3.id = 'gdzStyle'; document.head.appendChild(st3);
   function gzApply(){ st3.textContent = '.gd-tabs .gdi-c .gdt-coin{width:calc(76px * var(--fs,1) * ' + (gz / 100) + ');height:calc(76px * var(--fs,1) * ' + (gz / 100) + ');}'; }
+  var st5 = document.createElement('style'); st5.textContent = '#gdPcOverlay.gd-ico-only #cgKaratRow, #gdPcOverlay.gd-ico-only #cgUseRow, #gdPcOverlay.gd-ico-only #gdIcoBar, #gdPcOverlay.gd-ico-only details.gd-grp{display:none !important;}'; document.head.appendChild(st5);
   var st4 = document.createElement('style'); st4.id = 'gdGrid8559';
   st4.textContent = '.gd-tabs{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;align-items:start;} .gd-tabs button{flex:none !important;min-width:0;width:auto;justify-content:flex-start;text-align:center;line-height:1.25;word-break:break-word;} .gd-tabs button .gdt-coin{margin:0 auto;flex:0 0 auto;}';
   document.head.appendChild(st4);
@@ -22546,7 +22550,7 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
     var tm = null, fired = false, x0 = 0, y0 = 0;
     function cancel(){ if(tm){ clearTimeout(tm); tm = null; } }
     b.addEventListener('pointerdown', function(e){ fired = false; x0 = e.clientX; y0 = e.clientY; cancel();
-      tm = setTimeout(function(){ tm = null; fired = true; _menuId = c.id; try{ if(navigator.vibrate) navigator.vibrate(25); }catch(_){}
+      tm = setTimeout(function(){ tm = null; fired = true; _menuId = c.id; try{ if(document.body.classList.contains('hc-dragging') && window.__mvAbort) window.__mvAbort(); }catch(_){} try{ if(navigator.vibrate) navigator.vibrate(25); }catch(_){}
         menu.classList.add('on'); var r = b.getBoundingClientRect(), w = menu.offsetWidth || 190;
         menu.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
         menu.style.top = Math.max(8, Math.min(window.innerHeight - 70, r.top + r.height / 2 - 20)) + 'px'; }, 550); });
@@ -22596,12 +22600,26 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
     try{ save(); }catch(e){}
     gdIcoClose(); gdIcoTiles(); try{ renderCapGold(); }catch(e){}
   };
+  /* ٨٥٦٠: ترتيب أيقونات صفحة الذهب بالضغط المطوّل والسحب (محفوظ في البيانات + نسخة على الجهاز) */
+  var OK_KEY = 'masrofati_gdorder_v1';
+  window.gdTabsOrderSave = function(ids){ try{ data.gdTabsOrder = ids.slice(); }catch(e){} try{ localStorage.setItem(OK_KEY, JSON.stringify(ids)); }catch(e){} try{ save(); }catch(e){} };
+  window.gdTabsOrderApply = function(){
+    var t = document.getElementById('gdTabsBox'); if(!t) return;
+    var ord = null; try{ if(Array.isArray(data.gdTabsOrder) && data.gdTabsOrder.length) ord = data.gdTabsOrder; }catch(e){}
+    if(!ord){ try{ ord = JSON.parse(localStorage.getItem(OK_KEY)); }catch(e){} }
+    if(!Array.isArray(ord) || !ord.length) return;
+    var kids = Array.prototype.filter.call(t.children, function(c){ return c.dataset && c.dataset.id; }), by = {};
+    kids.forEach(function(c){ by[c.dataset.id] = c; });
+    var seq = ord.filter(function(i){ return by[i]; });
+    kids.forEach(function(c){ var id = c.dataset.id; if(seq.indexOf(id) < 0){ var pi = (id !== 'plus') ? seq.indexOf('plus') : -1; if(pi > -1) seq.splice(pi, 0, id); else seq.push(id); } });
+    seq.forEach(function(i){ t.appendChild(by[i]); });
+  };
   /* ---------- البلاطات في صفحة الذهب ---------- */
   window.gdIcoTiles = function(){
     var t = document.querySelector('#capGoldOverlay .gd-tabs'); if(!t) return;
     Array.prototype.slice.call(t.querySelectorAll('.gdi-c, .gdi-plus')).forEach(function(n){ n.remove(); });
     list().forEach(function(c){
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'gdi-c'; b.setAttribute('aria-label', c.name);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'gdi-c'; b.setAttribute('aria-label', c.name); b.dataset.id = c.id; b.setAttribute('data-hold-ok', '1');
       b.innerHTML = '<span class="gdt-coin">' + svg(c.ico) + '</span>';
       b.appendChild(document.createTextNode(c.name));
       var ed = document.createElement('span'); ed.className = 'gdi-ed'; ed.textContent = '✏️';
@@ -22611,11 +22629,12 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
       attachLong(b, c);
       t.appendChild(b);
     });
-    var p = document.createElement('button'); p.type = 'button'; p.className = 'gdi-plus'; p.setAttribute('aria-label', 'أيقونة جديدة');
+    var p = document.createElement('button'); p.type = 'button'; p.className = 'gdi-plus'; p.setAttribute('aria-label', 'أيقونة جديدة'); p.dataset.id = 'plus'; p.setAttribute('data-hold-ok', '1');
     var pid = 'gp' + (++_n) + '_';
     p.innerHTML = '<span class="gdt-coin"><svg viewBox="0 0 64 64" aria-hidden="true">' + defs(pid) + '<ellipse cx="32" cy="59" rx="20" ry="3" fill="rgba(90,55,0,.25)"/><circle cx="32" cy="32" r="26" fill="url(#' + pid + 'c)"/><circle cx="32" cy="31" r="24" fill="url(#' + pid + 'b)"/><path d="M32 18v26M19 31h26" stroke="#8a5a00" stroke-width="7" stroke-linecap="round"/><path d="M32 18v26M19 31h26" stroke="#fff3a8" stroke-width="3.4" stroke-linecap="round"/></svg></span>أيقونة جديدة';
     p.onclick = function(){ gdIcoOpen(); };
     t.appendChild(p);
+    try{ gdTabsOrderApply(); }catch(e){}
   };
   window.gdIcoList = function(id){ window._cgIco = id; try{ renderCapGold(); }catch(e){} try{ openGdPc(); }catch(e){} };
   window.gdIcoBarRender = function(){
@@ -22623,6 +22642,7 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
     var bar = document.getElementById('gdIcoBar');
     if(!bar){ bar = document.createElement('div'); bar.id = 'gdIcoBar'; var top = host.querySelector('.gd-top'); if(top && top.nextSibling) host.insertBefore(bar, top.nextSibling); else host.appendChild(bar); }
     var c = window._cgIco ? window.gdIcoGet(window._cgIco) : null;
+    try{ var ovp = document.getElementById('gdPcOverlay'); if(ovp) ovp.classList.toggle('gd-ico-only', !!c); }catch(e){}
     if(!c){ bar.className = ''; bar.innerHTML = ''; window._cgIco = null; return; }
     bar.className = 'on'; bar.innerHTML = '<span class="gdi-b3">' + svg(c.ico) + '</span><span></span>';
     bar.children[1].textContent = c.name + ' — القطع الجديدة هتتسجّل بالأيقونة دي';
