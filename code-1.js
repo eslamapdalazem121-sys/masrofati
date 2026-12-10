@@ -1277,16 +1277,16 @@ function zkPlan(){
     if(left <= 0.5 && paidNow <= 0) return null;
     const end = i.winEnd, next = i.next;
     const months = Math.max(1, (end.getFullYear() * 12 + end.getMonth()) - (y * 12 + m) + 1);
-    const total = Math.max(0, left) + paidNow, inst = total / months;
-    const remMonth = Math.max(0, inst - paidNow);
-    const instNext = months > 1 ? Math.max(0, Math.max(0, left) - remMonth) / (months - 1) : 0;   // 8519: قسط الشهور الجاية (بيتغيّر لحظيًا لو صرفت زيادة)
+    const inst = Math.max(0, left) / months;   // 8579: القسط لحظي = المتبقي ÷ الشهور (شاملة الشهر الحالي) — أي صرف زكاة بينقّصه فورًا
+    const remMonth = inst;
+    const instNext = inst;
     return {left: Math.max(0, left), months: months, inst: inst, instNext: instNext, paidNow: paidNow, remMonth: remMonth, end: end, next: next, hij: zkMode() === 'hij'};
   }catch(e){ return null; }
 }
 function zkPlanHtml(pl, short){
   const r = Math.round;
-  let h = '📅 قسط الزكاة الشهري: <b>' + fmt(r(pl.inst)) + '</b><small>المتبقي ' + fmt(r(pl.left)) + ' ÷ ' + toArabicDigits(pl.months) + ' شهر — لحد ' + zkBoth(pl.end) + ' (قبل الاستحقاق الجاي بشهر)</small>';
-  h += '<small>' + (pl.remMonth <= 0.5 ? '✅ قسط الشهر ده اتسدّد' : 'هذا الشهر: اتصرف ' + fmt(r(pl.paidNow)) + ' · باقي من القسط ' + fmt(r(pl.remMonth))) + '</small>';
+  let h = '📅 قسط الزكاة الشهري: <b>' + fmt(r(pl.inst)) + '</b><small>المتبقي ' + fmt(r(pl.left)) + ' ÷ ' + toArabicDigits(pl.months) + ' شهر — لحد ' + zkBoth(pl.end) + ' (قبل الاستحقاق الجاي بشهر) · بيتغيّر لحظيًا مع كل صرف</small>';
+  h += '<small>' + (pl.left <= 0.5 ? '✅ الزكاة اتسدّدت بالكامل' : 'اتصرف الشهر ده ' + fmt(r(pl.paidNow))) + '</small>';
   return h;
 }
 function renderZkPlan(){

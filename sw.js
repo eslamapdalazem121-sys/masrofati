@@ -1,5 +1,5 @@
 /* Service Worker — أموالي AtoZ (العمل بدون إنترنت) */
-const VERSION = '2026-12-10.8577';
+const VERSION = '2026-12-10.8579';
 // كاش مستقل لكل نسخة/مجلد (مش بيمسح كاش النسخ التانية)
 const SCOPE_ID = ((self.registration && self.registration.scope) || self.location.href).replace(/[^a-z0-9]+/gi, '-');
 const CACHE_PREFIX = 'amwali-' + SCOPE_ID + '-';
@@ -7,15 +7,15 @@ const CACHE = CACHE_PREFIX + VERSION;
 const SHELL = [
   './',
   'index.html',
-  'styles-1.css?v=8577',
-  'styles-2.css?v=8577',
-  'styles-3.css?v=8577',
-  'code-1.js?v=8577',
-  'code-2.js?v=8577',
-  'code-3.js?v=8577',
-  'code-4.js?v=8577',
-  'code-5.js?v=8577',
-  'code-6.js?v=8577',
+  'styles-1.css?v=8579',
+  'styles-2.css?v=8579',
+  'styles-3.css?v=8579',
+  'code-1.js?v=8579',
+  'code-2.js?v=8579',
+  'code-3.js?v=8579',
+  'code-4.js?v=8579',
+  'code-5.js?v=8579',
+  'code-6.js?v=8579',
   'manifest.webmanifest',
   'favicon-48.png',
   'icon-192.png',
