@@ -145,13 +145,7 @@
       if(why === 'nocrypto'){ body = '<div class="c"><div class="ic">⚠️</div><h1>مش قادر أفتح البيانات المشفّرة</h1><p>المتصفح ده مش بيدعم أدوات التشفير في الوضع الحالي. افتح التطبيق من رابطه الأصلي (https) أو من متصفح حديث.</p></div>'; }
       else { body = '<div class="c"><div class="ic">🔐</div><h1>أموالي AtoZ — مقفول</h1><p>بياناتك مشفّرة على الجهاز. اكتب كلمة مرور التشفير.</p><input id="p" type="password" autocomplete="current-password" placeholder="كلمة المرور"><button id="b">فتح</button><div id="e"></div><button class="lk" id="f">نسيت كلمة المرور؟</button><div class="w" id="w"><p style="margin:0 0 8px;opacity:1">كلمة المرور مش بتتسترجع — ده معناه إن التشفير شغّال فعلًا. لو معاك نسخة احتياطية أو حسابك متزامن، تقدر تمسح البيانات المشفّرة من الجهاز وتبدأ من جديد وترجّعها.</p><input id="x" placeholder="اكتب: مسح" style="font-size:15px"><button id="d">مسح البيانات المشفّرة من الجهاز</button></div></div>'; }
       document.documentElement.setAttribute('lang', 'ar'); document.documentElement.setAttribute('dir', 'rtl');
-      document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a1f2e"><title>أموالي — مقفول</title><style>' + css + '</style></head><body>' + body + '
-<style id="zmfix8579">
-/* 8579: النوافذ الصغيرة (زي إدخال زكاة المال) فوق الشريط السفلي فالأزرار متختفيش */
-body.bn-on .modal-overlay.open:not(.bn-page){z-index:130 !important;}
-#zmOverlay .modal-box{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
-</style>
-</body>';
+      document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a1f2e"><title>أموالي — مقفول</title><style>' + css + '</style></head><body>' + body + '</body>';
       if(why === 'nocrypto') return;
       var $ = function(i){ return document.getElementById(i); }, busy = false, fails = 0;
       function err(t){ $('e').textContent = t; }
@@ -197,7 +191,7 @@ body.bn-on .modal-overlay.open:not(.bn-page){z-index:130 !important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-10.8579">
+<meta name="app-version" content="2026-12-10.8582">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -258,7 +252,7 @@ function dtx(ts, x){ var d = ''; try{ d = formatDate(ts); }catch(e){} var t = en
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;500;700;800&family=Almarai:wght@400;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles-1.css?v=8579">
+<link rel="stylesheet" href="styles-1.css?v=8582">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -493,7 +487,7 @@ function dtx(ts, x){ var d = ''; try{ d = formatDate(ts); }catch(e){} var t = en
 #capGoldOverlay .gd-time{font-size:calc(11.5px * var(--fs,1));opacity:.75;}
 #capGoldOverlay .gl-basis{font-size:calc(12.5px * var(--fs,1));padding:6px 10px;}
 </style>
-<link rel="stylesheet" id="mcCss" href="styles-2.css?v=8579">
+<link rel="stylesheet" id="mcCss" href="styles-2.css?v=8582">
 
 <style id="capHeroCss">
 /* ===== أيقونة رأس المال الكبيرة 3D ===== */
@@ -743,7 +737,7 @@ function dtx(ts, x){ var d = ''; try{ d = formatDate(ts); }catch(e){} var t = en
 .group-body .field input[type=date]{max-width:100%; box-sizing:border-box;}
 
 </style>
-<link rel="stylesheet" id="v8245fix" href="styles-3.css?v=8579">
+<link rel="stylesheet" id="v8245fix" href="styles-3.css?v=8582">
 <style>
 /* 8382: الروبوت بيعرض الإشعارات والتنبيهات جنب راسه */
 .ai-bubbles{position:fixed; left:104px; bottom:84px; z-index:49; display:none; flex-direction:column-reverse; align-items:flex-start; gap:6px; max-width:calc(100vw - 124px); pointer-events:none;}
@@ -3445,7 +3439,7 @@ document.addEventListener('DOMContentLoaded', perfRefreshUI);
 
 </div>
 
-<script src="code-1.js?v=8579"></script>
+<script src="code-1.js?v=8582"></script>
 <script>
 // تسجيل خدمة التخزين (Service Worker) عشان التطبيق يشتغل بدون نت ويتثبّت
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
@@ -4501,7 +4495,7 @@ setInterval(function(){ if(pushLs('on') === '1' && !_pushBusy && cloud.user && !
 })();
 </script>
 
-<script src="code-2.js?v=8579"></script>
+<script src="code-2.js?v=8582"></script>
 <script>
 /* طي/فرد قسم الوارد للزكاة (الحالة بتتحفظ) */
 function zpToggleSec(id){
@@ -4908,7 +4902,7 @@ body.kb-open .fab{display:none !important;}
 })();
 </script>
 
-<script src="code-3.js?v=8579"></script>
+<script src="code-3.js?v=8582"></script>
 
 <script>
 /* 8286: مربعات الأيقونات — دوس على أي مربع تظهر كل الأيقونات (مكتبة واحدة من غير تكرار) */
@@ -5476,7 +5470,7 @@ body.priv-blur > *:not(#privShield):not(#privReveal){filter:blur(11px); pointer-
     <button class="ai-ic ai-send" onclick="aiSend()" aria-label="إرسال">➤</button>
   </div>
 </div>
-<script src="code-4.js?v=8579"></script>
+<script src="code-4.js?v=8582"></script>
 <style id="aiEditCss">
 /* 8442: تعديل ومسح رسايل المحادثة */
 #aiMsgs .ai-act{display:flex; gap:6px; flex-wrap:wrap; margin-top:-4px; animation:aiPop .2s ease both;}
@@ -6882,7 +6876,7 @@ body.focus-mode :is(.it-amt,.gp-big,.gp-mini b,.zk-v,[class*="amt"],[class*="tot
 .settings-section.collapsible.sec-collapsed > :not(h4){display:none !important;}
 .settings-section.collapsible:not(.sec-collapsed) > h4{margin-bottom:10px;}
 </style>
-<script src="code-5.js?v=8579"></script>
+<script src="code-5.js?v=8582"></script>
 
 <script>
 /* 8521-A: ملخص «باقي» على عنوان الزكاة وهي مقفولة + لون أخضر لما الباقي يخلص */
@@ -7218,7 +7212,7 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
   setInterval(check, 250); check();
 })();
 </script>
-<script src="code-6.js?v=8579"></script>
+<script src="code-6.js?v=8582"></script>
 <script>
 /* 8567: البيانات بتتحفظ كمان في قاعدة بيانات الموبايل (IndexedDB) وبترجع لوحدها لو التخزين العادي فشل أو فضي */
 (function(){
@@ -7273,5 +7267,11 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
   document.addEventListener('visibilitychange', function(){ if(document.hidden && ready) msrVaultPut(); });
 })();
 </script>
+
+<style id="zmfix8582">
+/* 8582: النوافذ الصغيرة (زي إدخال زكاة المال) فوق الشريط السفلي فالأزرار متختفيش */
+body.bn-on .modal-overlay.open:not(.bn-page){z-index:130 !important;}
+#zmOverlay .modal-box{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
+</style>
 </body>
 </html>
