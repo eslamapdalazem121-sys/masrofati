@@ -1,0 +1,334 @@
+/* الخط: كل الأزرار والحقول تاخد الخط المختار (كانت بتاخد خط الجهاز) */
+button,input,select,textarea,optgroup{font-family:inherit;}
+#capGoldOverlay .modal-box.gd{font-family:inherit !important;}
+.year-switcher select{font-family:Arial,Helvetica,sans-serif !important;}
+/* 8318: السنة بتتختار بالضغط على التاريخ (شاشة سنوات) بدل السهمين */
+.year-switcher select{display:none !important;}
+.year-switcher .year-btn{display:inline-flex; align-items:center; gap:8px; border:0; background:none; cursor:pointer; color:var(--text); font-family:Arial,Helvetica,sans-serif; font-size:min(11vw,44px); font-weight:800; letter-spacing:2px; line-height:1.1; direction:ltr; padding:2px 10px; border-radius:16px; -webkit-tap-highlight-color:transparent;}
+.year-switcher .year-btn::after{content:"▾"; font-size:.5em; color:var(--accent); letter-spacing:0;}
+.year-switcher .year-btn:active{transform:scale(.94);}
+.yp-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:6px 0 14px; max-height:52vh; overflow-y:auto;}
+.yp-chip{border:0; cursor:pointer; padding:14px 6px; border-radius:16px; font-family:Arial,Helvetica,sans-serif; font-size:calc(20px * var(--fs,1)); font-weight:800; color:var(--text); background:var(--bg); box-shadow:inset 0 2px 0 rgba(255,255,255,.35), 0 4px 0 rgba(0,0,0,.14), 0 8px 12px rgba(0,0,0,.12); -webkit-tap-highlight-color:transparent;}
+.yp-chip:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.14);}
+.yp-chip.sel{background:var(--accent); color:#fff; box-shadow:inset 0 2px 0 rgba(255,255,255,.4), 0 4px 0 rgba(0,0,0,.25), 0 8px 12px rgba(0,0,0,.18);}
+/* 8321: رسالة اكتمال الزكاة */
+.zkdone-box{text-align:center;}
+.zkdone-ic{font-size:60px; line-height:1.1; margin:4px 0 6px; animation:zkdonePop .7s cubic-bezier(.2,1.4,.4,1) both;}
+.zkdone-msg{font-size:calc(15px * var(--fs,1)); line-height:1.9; color:var(--text); margin:6px 4px 14px; font-weight:700;}
+.zkdone-msg small{display:block; color:var(--muted); font-weight:600; margin-top:6px;}
+.zkdone-btn{width:100%;}
+@keyframes zkdonePop{0%{transform:scale(.2) rotate(-12deg); opacity:0;} 100%{transform:scale(1) rotate(0); opacity:1;}}
+/* 8326: المؤشر المزدوج (الذهب العالمي + أرباحي) */
+.gd-pr-ind{margin:6px 0 12px;}
+.gdual{margin:10px 0 4px; padding:8px 10px; border-radius:18px; background:rgba(255,255,255,.62); box-shadow:inset 0 2px 0 rgba(255,255,255,.7), 0 4px 0 rgba(90,63,0,.18); color:#3b2a00;}
+.gdual .gd-r + .gd-r{margin-top:8px; padding-top:8px; border-top:1px dashed rgba(90,63,0,.3);}
+.gdual .gd-h{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-weight:800; font-size:calc(13px * var(--fs,1));}
+.gdual .gd-h small{font-weight:600; opacity:.7;} .gdual .gd-h b{font-size:calc(17px * var(--fs,1)); direction:ltr;} .gdual .gd-h b small{font-size:.7em; opacity:1; margin-inline-start:4px;}
+.gdual svg{display:block; width:100%; height:auto; overflow:visible; margin-top:4px; color:#3b2a00;}
+.gdual .gd-zcap{font-size:calc(11.5px * var(--fs,1));} .gdual .cz-ch.up{color:#1f4fd8 !important;} .gdual .cz-ch.dn{color:#c92a2a !important;}
+.cz-live{color:#e03131; font-weight:900; font-size:.9em; animation:czLiveBlink 1.4s ease-in-out infinite;}
+@keyframes czLiveBlink{0%,100%{opacity:1;} 50%{opacity:.35;}}
+svg.zig-live .cm-zl{animation:none !important; stroke-dasharray:none !important;}
+.yp-chip.yp-new{grid-column:1 / -1; font-family:inherit; font-size:calc(15px * var(--fs,1)); color:var(--accent);}
+.font-prev{margin-top:10px; padding:11px 14px; border-radius:12px; background:var(--bg); border:1.5px dashed var(--border); font-size:calc(15px * var(--fs-app,1)); font-weight:700; line-height:1.7; text-align:center;}
+#optFont .opt-chip{font-size:calc(14px * var(--fs,1));}
+/* وحدة العملة / الجرام أصغر من الرقم */
+.cur-u{font-size:.45em; font-weight:800; opacity:.8; margin-inline-start:.3em; font-family:inherit; letter-spacing:0;}
+#yrCap .c2-rows .r b .cur-u, #yrCap .c2-karat b .cur-u, #yrCap .c2-pnl .cur-u{font-size:.72em;}
+/* بطاقة إجمالي الأموال: رقم أكبر + زجزاج */
+#cmTotal::after{font-size:.36em !important; margin-inline-start:.25em !important;}
+#capMoneyOverlay .gi-sumrow > span.wide b#cmTotal{font-size:calc(44px * var(--fs,1)); line-height:1.1; white-space:nowrap; letter-spacing:-.5px;}
+#cmChipAll.cm-all{flex-wrap:wrap !important; row-gap:6px !important;}
+#cmChipAll .cm-all-body{flex:1 1 0; min-width:0;}
+#cmChipAll .cm-zig{flex:1 1 100%; width:100%; height:auto; display:block; overflow:visible; margin-top:2px;}
+#cmChipAll .cm-zcap{flex:1 1 100%; display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:2px 6px; font-size:calc(12.5px * var(--fs,1)); font-weight:800; line-height:1.5; text-align:center;}
+#cmChipAll .cm-zcap:empty{display:none;}
+#cmChipAll .cm-zcap{background:none !important; padding:0 !important; box-shadow:none !important; border:0 !important; border-radius:0 !important; margin:2px 0 0 !important;}
+#cmChipAll .cm-zcap bdi{display:inline-block; direction:ltr; unicode-bidi:isolate; margin-inline:2px;}
+#cmChipAll .cm-zcap span{flex:none !important; padding:0 !important; background:none !important; box-shadow:none !important; border-radius:0 !important; margin:0 !important; border:0 !important;}
+#cmChipAll .cz-ch{font-weight:900; font-size:1.08em;} #cmChipAll .cz-ch.up{color:#0a7a4f;} #cmChipAll .cz-ch.dn{color:#c2255c;}
+#cmChipAll .cz-mut{color:#4b5563; font-weight:700;} #cmChipAll .cm-zcap .cz-last{flex:1 1 100% !important; color:#374151; font-weight:700; font-size:.94em;}
+#cmChipAll .cm-zl{stroke-dasharray:1; stroke-dashoffset:0; animation:cmZdraw 1.2s ease-out both;}
+@keyframes cmZdraw{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
+@media (prefers-reduced-motion: reduce){ #cmChipAll .cm-zl{animation:none;} }
+#yrCap .cm-zig2{display:block; width:100%; height:auto; overflow:visible; margin:6px 0 2px;}
+#yrCap .zg-cap{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; font-size:calc(11.5px * var(--fs,1)); font-weight:800; line-height:1.55;}
+#yrCap .zg-cap:empty{display:none;}
+#yrCap .zg-cap bdi, #cmChipAll .cm-zcap bdi{display:inline-block; direction:ltr; unicode-bidi:isolate; margin-inline:2px;}
+#yrCap .zg-cap .cz-ch{font-weight:900; font-size:1.08em;} #yrCap .zg-cap .cz-ch.up{color:#0a7a4f;} #yrCap .zg-cap .cz-ch.dn{color:#c2255c;}
+#yrCap .zg-cap .cz-mut{color:var(--muted); font-weight:700;}
+#yrCap .zg-cap .cz-last{flex:1 1 100%; color:var(--text); opacity:.85; font-weight:700;}
+.cz-demo{flex:1 1 100%; text-align:center; font-weight:900; font-size:.92em; color:#8a5a00; background:rgba(245,168,0,.2) !important; border-radius:8px !important; padding:1px 8px !important; margin-bottom:2px !important;}
+#cmChipAll .cm-zcap .cz-demo{background:rgba(245,168,0,.22) !important; border-radius:8px !important; padding:1px 8px !important; flex:1 1 100% !important; color:#8a5a00;}
+#yrCap .cm-zl{stroke-dasharray:1; stroke-dashoffset:0; animation:cmZdraw 1.2s ease-out both;}
+@media (prefers-reduced-motion: reduce){ #yrCap .cm-zl{animation:none;} }
+#cmChipAll .cm-bar, #yrCap .cm-bar{transform-box:fill-box; transform-origin:50% 100%; animation:cmBarUp .55s ease-out both;}
+@keyframes cmBarUp{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+/* بطاقتا أموال وذهب في رأس المال: أصغر وأكثر تراصًا */
+#yrCap .zk-row.cap-subs{gap:8px; margin-top:8px;}
+#yrCap .cap-sub{grid-template-columns:calc(60px * var(--cs-sc,1)) minmax(0,1fr); gap:8px; padding:8px 10px 8px 38px; border-radius:20px;}
+#yrCap .cap-sub .cs-ico{width:calc(60px * var(--cs-sc,1)); height:calc(60px * var(--cs-sc,1)); font-size:calc(32px * var(--cs-sc,1));}
+#yrCap .cap-sub .cs-body{gap:5px;}
+#yrCap .cap-sub .c2-l{font-size:calc(19px * var(--fs,1));}
+#yrCap .cap-sub .c2-v{font-size:calc(32px * var(--fs,1)); line-height:1.1;}
+#yrCap .cap-sub .cm-zig2{width:80%; margin:3px 0 0;}
+#yrCap .cap-sub .zg-cap{font-size:calc(13px * var(--fs,1)); line-height:1.45;}
+#yrCap .cap-sub .zg-cap .cz-last{display:none;}
+#yrCap .cap-sub .zg-cap .cz-demo{display:block;}
+#yrCap .cap-sub .c2-pill{padding:2px 11px; font-size:calc(14px * var(--fs,1));}
+#yrCap .cap-sub .c2-rows{gap:5px;}
+#yrCap .cap-sub .c2-rows .r{padding:5px 10px; border-radius:12px; font-size:calc(14.5px * var(--fs,1));}
+#yrCap .cap-sub .c2-rows .r b{font-size:calc(17px * var(--fs,1));}
+#yrCap .cap-sub .c2-karat{gap:4px;}
+#yrCap .cap-sub .c2-karat > span{padding:4px 2px; border-radius:11px;}
+#yrCap .cap-sub .c2-karat small{font-size:calc(12px * var(--fs,1));} #yrCap .cap-sub .c2-karat b{font-size:calc(15px * var(--fs,1));}
+#yrCap .cap-sub .c2-pnl{padding:3px 12px; font-size:calc(14.5px * var(--fs,1));}
+#capGoldOverlay .gd-zig{display:block; width:100%; height:auto; overflow:visible; margin:4px 0 6px;}
+#capGoldOverlay .gd-zcap{display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:2px 6px; margin:0 0 10px; font-size:calc(12.5px * var(--fs,1)); font-weight:800; line-height:1.55; color:#3b2a00; text-align:center;}
+#capGoldOverlay .gd-zcap:empty{display:none;}
+#capGoldOverlay .gd-zcap span{background:none !important; padding:0 !important; box-shadow:none !important; border:0 !important; margin:0 !important; flex:none;}
+#capGoldOverlay .gd-zcap bdi{display:inline-block; direction:ltr; unicode-bidi:isolate; margin-inline:2px;}
+#capGoldOverlay .gd-zcap .cz-ch{font-weight:900; font-size:1.08em;} #capGoldOverlay .gd-zcap .cz-ch.up{color:#075c3d;} #capGoldOverlay .gd-zcap .cz-ch.dn{color:#a61e1e;}
+#capGoldOverlay .gd-zcap .cz-mut{color:#5a3f00; font-weight:700;}
+#capGoldOverlay .gd-zcap .cz-last{flex:1 1 100%; font-weight:700; font-size:.94em;}
+#capGoldOverlay .gd-zcap .cz-demo{flex:1 1 100% !important; background:rgba(255,255,255,.45) !important; border-radius:8px; padding:1px 8px !important; color:#6b4300;}
+#capGoldOverlay .gd-zig .cm-bar{transform-box:fill-box; transform-origin:50% 100%; animation:cmBarUp .55s ease-out both;}
+#capGoldOverlay .gd-zig .cm-zl{stroke-dasharray:1; stroke-dashoffset:0; animation:cmZdraw 1.2s ease-out both;}
+.mk-pulse{transform-box:fill-box; transform-origin:center; animation:mkPulse 1.9s ease-out infinite;}
+@keyframes mkPulse{0%{transform:scale(1); opacity:.6;} 80%,100%{transform:scale(3.2); opacity:0;}}
+@media (prefers-reduced-motion: reduce){ .mk-pulse{animation:none;} }
+@media (prefers-reduced-motion: reduce){ .cm-bar{animation:none !important;} }
+
+/* ===== CAP MONEY ACTION ICONS 3D START ===== */
+#capMoneyOverlay .cm-act{display:inline-flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:9px; box-sizing:border-box; position:relative;
+  width:calc(33.333% - 8px); min-height:0; margin:10px 2px 16px; padding:6px 0 0; vertical-align:top; font-size:calc(14px * var(--fs,1));
+  background:none !important; box-shadow:none !important; border:0 !important; border-radius:0 !important; color:var(--text) !important; text-shadow:none !important; -webkit-tap-highlight-color:transparent;}
+#capMoneyOverlay .cm-act:active{transform:none !important;}
+#capMoneyOverlay .cm-ic{position:relative; display:flex; align-items:center; justify-content:center; width:58px; height:58px; border-radius:50%; font-size:calc(27px * var(--fs,1)); line-height:1; text-shadow:none;
+  animation:cmFloat 3.2s ease-in-out infinite; transition:transform .12s;
+  border:1.5px solid rgba(255,255,255,.75); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  box-shadow:0 2px 3px rgba(255,255,255,.9) inset, 0 -8px 14px var(--cm-g) inset, 0 8px 14px var(--cm-s), 0 2px 0 rgba(255,255,255,.5);}
+#capMoneyOverlay .cm-ic::before{content:""; position:absolute; top:5px; left:10px; width:28px; height:16px; border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0)); transform:rotate(-18deg); pointer-events:none;}
+#capMoneyOverlay .cm-ic::after{content:""; position:absolute; inset:0; border-radius:50%; background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%); background-size:260% 100%; animation:cmShine 4.2s ease-in-out infinite; pointer-events:none;}
+#capMoneyOverlay .cm-ic > i{font-style:normal; display:inline-block; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)); animation:cmSpin 5s ease-in-out infinite;}
+#capMoneyOverlay .cm-act:active .cm-ic{transform:translateY(3px) scale(.94);}
+#cmDepBtn{--cm-g:rgba(40,130,255,.45); --cm-s:rgba(40,130,255,.35);} #cmDepBtn .cm-ic{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95) 0%,rgba(205,228,255,.7) 40%,rgba(120,180,255,.55) 100%);}
+#cmOutBtn{--cm-g:rgba(255,130,30,.45); --cm-s:rgba(255,130,30,.35);} #cmOutBtn .cm-ic{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95) 0%,rgba(255,226,196,.7) 40%,rgba(255,170,90,.55) 100%); animation-delay:.5s;}
+#cmXfBtn{--cm-g:rgba(20,180,120,.45); --cm-s:rgba(20,180,120,.35);} #cmXfBtn .cm-ic{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95) 0%,rgba(205,245,228,.7) 40%,rgba(90,215,165,.55) 100%); animation-delay:1s;}
+#cmOutBtn .cm-ic > i{animation-delay:.6s;} #cmXfBtn .cm-ic > i{animation-delay:1.2s;}
+#capMoneyOverlay .cm-lb{font-weight:900; font-size:calc(15px * var(--fs,1)); letter-spacing:.2px;}
+@keyframes cmFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+@keyframes cmShine{0%,55%{background-position:160% 0;}100%{background-position:-60% 0;}}
+@keyframes cmSpin{0%,100%{transform:perspective(200px) rotateY(-16deg);}50%{transform:perspective(200px) rotateY(16deg);}}
+@media (prefers-reduced-motion:reduce){#capMoneyOverlay .cm-ic,#capMoneyOverlay .cm-ic::after,#capMoneyOverlay .cm-ic > i{animation:none;}}
+/* ===== CAP MONEY ACTION ICONS 3D END ===== */
+
+/* ===== DEPOSIT FULL PAGE 3D START ===== */
+#depOverlay{align-items:stretch;}
+#depOverlay .modal-box{max-width:none; width:100%; height:100%; max-height:none; border-radius:0; border:0; box-shadow:none; background:var(--bg); padding:0 14px calc(30px + env(safe-area-inset-bottom,0px)); overflow-y:auto;}
+#depOverlay .dep-hero{background:linear-gradient(150deg,#7cbcff 0%,#3b8cf5 45%,#1450b8 100%); padding:10px 12px 10px; margin-bottom:16px; border-radius:20px; box-shadow:inset 0 2px 0 rgba(255,255,255,.5), inset 0 -4px 0 rgba(0,0,0,.18), 0 5px 0 rgba(10,50,130,.45), 0 12px 18px rgba(20,80,184,.3);}
+#depOverlay .dep-hero::before{content:""; position:absolute; inset:0 0 55% 0; background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0)); pointer-events:none;}
+#depOverlay .dep-hero-ico{position:relative; width:48px; height:48px; margin:0 auto 4px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:calc(24px * var(--fs,1));
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(205,228,255,.7) 40%,rgba(120,180,255,.5) 100%); border:1.5px solid rgba(255,255,255,.8);
+  box-shadow:0 2px 3px rgba(255,255,255,.9) inset, 0 -8px 14px rgba(40,130,255,.45) inset, 0 10px 16px rgba(5,30,90,.4); animation:depFloat 3.2s ease-in-out infinite;}
+#depOverlay .dep-hero-ico i{font-style:normal; filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));}
+#depOverlay .dep-hero-t{position:relative; font-weight:900; font-size:calc(16px * var(--fs,1)); text-shadow:0 2px 0 rgba(0,0,0,.25);}
+#depOverlay .dep-hero .dep-acc{position:relative; margin:8px 2px 0; padding:6px 10px; color:#fff; font-weight:800; font-size:calc(12.5px * var(--fs,1)); line-height:1.6; text-shadow:0 1px 2px rgba(0,0,0,.3);
+  background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.45); border-radius:16px; box-shadow:0 1px 0 rgba(255,255,255,.5) inset, 0 4px 8px rgba(0,0,0,.15); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);}
+#depOverlay .dep-card{background:var(--card); border:1px solid var(--border); border-radius:24px; padding:6px 14px 16px; box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 7px 0 rgba(0,0,0,.12), 0 18px 24px rgba(0,0,0,.12);}
+#depOverlay .field label{font-weight:800; opacity:.78;}
+#depOverlay .field input,#depOverlay .field select{width:100%; box-sizing:border-box; padding:14px; border-radius:16px; border:1.5px solid var(--border); background:var(--bg); color:var(--text); font-family:inherit; font-size:calc(15.5px * var(--fs,1));
+  box-shadow:0 3px 6px rgba(0,0,0,.14) inset, 0 -1px 0 rgba(255,255,255,.35) inset;}
+#depOverlay .field input:focus,#depOverlay .field select:focus{outline:none; border-color:#3b8cf5; box-shadow:0 3px 6px rgba(0,0,0,.1) inset, 0 0 0 3px rgba(59,140,245,.22);}
+#depOverlay #depAmt{font-size:calc(26px * var(--fs,1)); font-weight:900; text-align:center; color:#1c6fe0; letter-spacing:1px;}
+#depOverlay .dep-prev{margin:12px 0 6px; border-inline-start:6px solid #3b8cf5; background:var(--bg); box-shadow:0 3px 6px rgba(0,0,0,.1) inset;}
+#depOverlay .dep-prev:empty{display:none;}
+#depOverlay .modal-actions{position:static; background:none; border:0; padding:0; margin-top:16px; display:flex; gap:12px;}
+#depOverlay .modal-actions button{flex:1; padding:15px; border-radius:18px; font-weight:900; font-size:calc(16px * var(--fs,1)); border:0; cursor:pointer; transition:transform .08s, box-shadow .08s;}
+#depOverlay .btn-save{color:#fff; background:linear-gradient(180deg,#6fb4ff,#3b8cf5 50%,#1c6fe0); text-shadow:0 1px 2px rgba(0,0,0,.35); box-shadow:0 2px 0 rgba(255,255,255,.5) inset, 0 -3px 0 rgba(0,0,0,.14) inset, 0 6px 0 #0f4aa3, 0 14px 18px rgba(28,111,224,.35);}
+#depOverlay .btn-cancel{flex:.6 !important; color:var(--text); background:linear-gradient(180deg,#fff,#e7ebf1); box-shadow:0 2px 0 #fff inset, 0 6px 0 rgba(0,0,0,.18), 0 12px 16px rgba(0,0,0,.12);}
+#depOverlay .modal-actions button:active{transform:translateY(5px);}
+#depOverlay .btn-save:active{box-shadow:0 2px 0 rgba(255,255,255,.5) inset, 0 1px 0 #0f4aa3;}
+#depOverlay .btn-cancel:active{box-shadow:0 1px 0 rgba(0,0,0,.18);}
+#depOverlay .dep-logh{margin:26px 4px 12px;}
+@keyframes depFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+@media (prefers-reduced-motion:reduce){#depOverlay .dep-hero-ico{animation:none;}}
+/* ===== DEPOSIT FULL PAGE 3D END ===== */
+
+/* ===== TRANSFER FULL PAGE 3D START ===== */
+#xfOverlay{align-items:stretch;}
+#xfOverlay .modal-box{max-width:none; width:100%; height:100%; max-height:none; border-radius:0; border:0; box-shadow:none; background:var(--bg); padding:0 14px calc(30px + env(safe-area-inset-bottom,0px)); overflow-y:auto;}
+#xfOverlay .xf-hero{background:linear-gradient(150deg,#7cecc0 0%,#26c48b 45%,#0a7a54 100%); padding:20px 14px 16px; box-shadow:inset 0 2px 0 rgba(255,255,255,.5), inset 0 -6px 0 rgba(0,0,0,.18), 0 8px 0 rgba(6,80,52,.45), 0 20px 28px rgba(10,122,84,.35);}
+#xfOverlay .xf-hero::before{content:""; position:absolute; inset:0 0 55% 0; background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0)); pointer-events:none;}
+#xfOverlay .xf-hero-ico{position:relative; width:74px; height:74px; margin:0 auto 8px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:calc(36px * var(--fs,1));
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(205,245,228,.7) 40%,rgba(90,215,165,.5) 100%); border:1.5px solid rgba(255,255,255,.8);
+  box-shadow:0 2px 3px rgba(255,255,255,.9) inset, 0 -8px 14px rgba(20,180,120,.45) inset, 0 10px 16px rgba(4,60,40,.4); animation:xfFloat 3.2s ease-in-out infinite;}
+#xfOverlay .xf-hero-ico i{font-style:normal; display:inline-block; filter:drop-shadow(0 3px 2px rgba(0,0,0,.3)); animation:xfSpin 5s ease-in-out infinite;}
+#xfOverlay .xf-hero-t{position:relative; font-weight:900; font-size:calc(20px * var(--fs,1)); text-shadow:0 2px 0 rgba(0,0,0,.25);}
+#xfOverlay .xf-card{background:var(--card); border:1px solid var(--border); border-radius:24px; padding:6px 14px 16px; box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 7px 0 rgba(0,0,0,.12), 0 18px 24px rgba(0,0,0,.12);}
+#xfOverlay .field label{font-weight:800; opacity:.78;}
+#xfOverlay .field input,#xfOverlay .field select{width:100%; box-sizing:border-box; padding:14px; border-radius:16px; border:1.5px solid var(--border); background:var(--bg); color:var(--text); font-family:inherit; font-size:calc(15.5px * var(--fs,1));
+  box-shadow:0 3px 6px rgba(0,0,0,.14) inset, 0 -1px 0 rgba(255,255,255,.35) inset;}
+#xfOverlay .field input:focus,#xfOverlay .field select:focus{outline:none; border-color:#26c48b; box-shadow:0 3px 6px rgba(0,0,0,.1) inset, 0 0 0 3px rgba(38,196,139,.22);}
+#xfOverlay .xf-swap{margin:2px 0 -2px; position:relative;}
+#xfOverlay .xf-swap::before{content:""; position:absolute; top:50%; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--border),transparent);}
+#xfOverlay .xf-swap button{position:relative; width:48px; height:48px; border:2px solid rgba(255,255,255,.75); background:radial-gradient(circle at 32% 24%,#bdf6dc,#35d89f 50%,#12a56f); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.3);
+  box-shadow:0 2px 3px rgba(255,255,255,.7) inset, 0 5px 0 #0a6644, 0 10px 12px rgba(18,165,111,.35); transition:transform .15s;}
+#xfOverlay .xf-swap button:active{transform:translateY(4px) rotate(180deg); box-shadow:0 2px 3px rgba(255,255,255,.7) inset, 0 1px 0 #0a6644;}
+#xfOverlay #xfAmt{font-size:calc(24px * var(--fs,1)); font-weight:900; text-align:center; color:#0e8c5c; letter-spacing:1px;}
+#xfOverlay .xf-amtrow button{padding:0 18px; border-radius:16px; color:#0a6644; background:linear-gradient(180deg,#e6fff4,#b9f0d7); box-shadow:0 2px 0 rgba(255,255,255,.9) inset, 0 4px 0 #0e8c5c, 0 8px 10px rgba(14,140,92,.25);}
+#xfOverlay .xf-amtrow button:active{transform:translateY(3px); box-shadow:0 1px 0 #0e8c5c;}
+#xfOverlay .xf-prev{margin:12px 0 6px; border-inline-start:6px solid #26c48b; background:var(--bg); box-shadow:0 3px 6px rgba(0,0,0,.1) inset;}
+#xfOverlay .xf-prev:empty{display:none;}
+#xfOverlay .modal-actions{position:static; background:none; border:0; padding:0; margin-top:16px; display:flex; gap:12px;}
+#xfOverlay .modal-actions button{flex:1; padding:15px; border-radius:18px; font-weight:900; font-size:calc(16px * var(--fs,1)); border:0; cursor:pointer; transition:transform .08s, box-shadow .08s;}
+#xfOverlay .btn-save{color:#fff; background:linear-gradient(180deg,#5fdca4,#26c48b 50%,#12a56f); text-shadow:0 1px 2px rgba(0,0,0,.35); box-shadow:0 2px 0 rgba(255,255,255,.5) inset, 0 -3px 0 rgba(0,0,0,.14) inset, 0 6px 0 #0a6644, 0 14px 18px rgba(18,165,111,.35);}
+#xfOverlay .btn-cancel{flex:.6 !important; color:var(--text); background:linear-gradient(180deg,#fff,#e7ebf1); box-shadow:0 2px 0 #fff inset, 0 6px 0 rgba(0,0,0,.18), 0 12px 16px rgba(0,0,0,.12);}
+#xfOverlay .modal-actions button:active{transform:translateY(5px);}
+#xfOverlay .btn-save:active{box-shadow:0 2px 0 rgba(255,255,255,.5) inset, 0 1px 0 #0a6644;}
+#xfOverlay .btn-cancel:active{box-shadow:0 1px 0 rgba(0,0,0,.18);}
+#xfOverlay .xf-logh{margin:26px 4px 12px;}
+@keyframes xfFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+@keyframes xfSpin{0%,100%{transform:perspective(200px) rotateY(-16deg);}50%{transform:perspective(200px) rotateY(16deg);}}
+@media (prefers-reduced-motion:reduce){#xfOverlay .xf-hero-ico,#xfOverlay .xf-hero-ico i{animation:none;}}
+/* ===== TRANSFER FULL PAGE 3D END ===== */
+
+/* ===== SPEND-FROM-MONEY FULL PAGE 3D START ===== */
+#cmOutOverlay{align-items:stretch;}
+#cmOutOverlay .modal-box.cmo-page{max-width:none; width:100%; height:100%; max-height:none; border-radius:0; border:0; box-shadow:none; background:var(--bg); padding:0 14px calc(30px + env(safe-area-inset-bottom,0px)); overflow-y:auto;}
+#cmOutOverlay .cmo-hero{background:linear-gradient(150deg,#ffc27a 0%,#ff8a2b 45%,#c24a00 100%); padding:10px 12px; margin-bottom:16px; border-radius:20px; box-shadow:inset 0 2px 0 rgba(255,255,255,.5), inset 0 -4px 0 rgba(0,0,0,.18), 0 5px 0 rgba(120,50,0,.45), 0 12px 18px rgba(194,74,0,.3);}
+#cmOutOverlay .cmo-hero::before{content:""; position:absolute; inset:0 0 55% 0; background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0)); pointer-events:none;}
+#cmOutOverlay .cmo-hero-ico{position:relative; width:48px; height:48px; margin:0 auto 4px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:calc(24px * var(--fs,1));
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(255,226,196,.7) 40%,rgba(255,170,90,.5) 100%); border:1.5px solid rgba(255,255,255,.8);
+  box-shadow:0 2px 3px rgba(255,255,255,.9) inset, 0 -8px 14px rgba(255,130,30,.45) inset, 0 10px 16px rgba(90,30,0,.4); animation:cmFloat 3.2s ease-in-out infinite;}
+#cmOutOverlay .cmo-hero-ico i{font-style:normal; display:inline-block; filter:drop-shadow(0 3px 2px rgba(0,0,0,.3)); animation:cmSpin 5s ease-in-out infinite;}
+#cmOutOverlay .cmo-hero-t{position:relative; font-weight:900; font-size:calc(16px * var(--fs,1)); text-shadow:0 2px 0 rgba(0,0,0,.25);}
+#cmOutOverlay .cmo-card{background:var(--card); border:1px solid var(--border); border-radius:24px; padding:10px 12px 16px; box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 7px 0 rgba(0,0,0,.12), 0 18px 24px rgba(0,0,0,.12);}
+/* كرات زجاجية حية */
+#cmOutOverlay .cmo-sph{position:relative; flex:none; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:calc(22px * var(--fs,1)); line-height:1;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95) 0%,var(--sa) 42%,var(--sb) 100%); border:1.5px solid rgba(255,255,255,.75);
+  box-shadow:0 2px 3px rgba(255,255,255,.9) inset, 0 -7px 12px var(--sg) inset, 0 7px 12px var(--ss), 0 2px 0 rgba(255,255,255,.5);
+  animation:cmFloat 3.2s ease-in-out infinite; transition:transform .15s, box-shadow .15s, filter .15s;}
+#cmOutOverlay .cmo-sph::before{content:""; position:absolute; top:4px; left:8px; width:22px; height:12px; border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0)); transform:rotate(-18deg); pointer-events:none;}
+#cmOutOverlay .cmo-sph::after{content:""; position:absolute; inset:0; border-radius:50%; background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%); background-size:260% 100%; animation:cmShine 4.2s ease-in-out infinite; pointer-events:none;}
+#cmOutOverlay .cmo-sph i{font-style:normal; display:inline-block; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)); animation:cmSpin 5s ease-in-out infinite;}
+.sp-blue{--sa:rgba(205,228,255,.7); --sb:rgba(120,180,255,.55); --sg:rgba(40,130,255,.45); --ss:rgba(40,130,255,.35);}
+.sp-orange{--sa:rgba(255,226,196,.7); --sb:rgba(255,170,90,.55); --sg:rgba(255,130,30,.45); --ss:rgba(255,130,30,.35);}
+.sp-green{--sa:rgba(205,245,228,.7); --sb:rgba(90,215,165,.55); --sg:rgba(20,180,120,.45); --ss:rgba(20,180,120,.35);}
+.sp-gold{--sa:rgba(255,243,196,.75); --sb:rgba(255,205,70,.6); --sg:rgba(235,170,0,.45); --ss:rgba(235,170,0,.35);}
+.sp-amber{--sa:rgba(255,236,190,.75); --sb:rgba(255,190,80,.6); --sg:rgba(230,140,0,.45); --ss:rgba(230,140,0,.35);}
+.sp-violet{--sa:rgba(231,218,255,.75); --sb:rgba(176,140,255,.55); --sg:rgba(120,70,235,.45); --ss:rgba(120,70,235,.35);}
+.sp-teal{--sa:rgba(200,244,244,.75); --sb:rgba(80,200,205,.55); --sg:rgba(10,150,160,.45); --ss:rgba(10,150,160,.35);}
+.sp-brown{--sa:rgba(240,222,200,.75); --sb:rgba(200,150,100,.55); --sg:rgba(150,90,40,.45); --ss:rgba(150,90,40,.35);}
+/* صفوف الاختيار: أيقونات من غير مربعات */
+#cmOutOverlay .gi-dest,#cmOutOverlay .cmo-sub{display:flex; gap:4px; margin:8px 0 14px; justify-content:space-around; align-items:flex-start;}
+#cmOutOverlay button.cmo-ic{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:7px; padding:6px 0 8px !important; border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; transform:none !important; color:var(--text) !important; text-shadow:none !important; cursor:pointer; position:relative; font-family:inherit; -webkit-tap-highlight-color:transparent;}
+#cmOutOverlay button.cmo-ic .cmo-sph{filter:saturate(.7) opacity(.85);}
+#cmOutOverlay button.cmo-ic .cmo-lb{font-weight:800; font-size:calc(11.5px * var(--fs,1)); line-height:1.3; text-align:center; opacity:.7;}
+#cmOutOverlay button.cmo-ic:nth-child(2) .cmo-sph,#cmOutOverlay button.cmo-ic:nth-child(2) .cmo-sph i{animation-delay:.4s;}
+#cmOutOverlay button.cmo-ic:nth-child(3) .cmo-sph,#cmOutOverlay button.cmo-ic:nth-child(3) .cmo-sph i{animation-delay:.8s;}
+#cmOutOverlay button.cmo-ic:nth-child(4) .cmo-sph,#cmOutOverlay button.cmo-ic:nth-child(4) .cmo-sph i{animation-delay:1.2s;}
+#cmOutOverlay button.cmo-ic:nth-child(5) .cmo-sph,#cmOutOverlay button.cmo-ic:nth-child(5) .cmo-sph i{animation-delay:1.6s;}
+#cmOutOverlay button.cmo-ic.active .cmo-sph{filter:none; transform:scale(1.18); box-shadow:0 2px 3px rgba(255,255,255,.9) inset, 0 -7px 12px var(--sg) inset, 0 0 0 3px var(--sg), 0 10px 16px var(--ss);}
+#cmOutOverlay button.cmo-ic.active .cmo-lb{opacity:1; font-weight:900;}
+#cmOutOverlay button.cmo-ic.active::after{content:""; position:absolute; bottom:0; left:50%; width:22px; height:4px; margin-left:-11px; border-radius:4px; background:var(--sg);}
+#cmOutOverlay button.cmo-ic:active .cmo-sph{transform:translateY(3px) scale(.94);}
+/* الإجماليات */
+#cmOutOverlay .cmo-stats{display:flex; gap:10px; margin:6px 0 14px; padding:6px 2px 12px; border-bottom:1px dashed var(--border);}
+#cmOutOverlay .cmo-stat{flex:1 1 0; min-width:0; display:flex; align-items:center; gap:10px;}
+#cmOutOverlay .cmo-st{display:flex; flex-direction:column; min-width:0; line-height:1.35;}
+#cmOutOverlay .cmo-st small{font-weight:800; font-size:calc(11.5px * var(--fs,1)); color:var(--muted);}
+#cmOutOverlay .cmo-st b{font-weight:900; font-size:calc(19px * var(--fs,1)); overflow-wrap:anywhere;}
+/* الحقول والأزرار */
+#cmOutOverlay .field label{font-weight:800; opacity:.78;}
+#cmOutOverlay .field input,#cmOutOverlay .field select{width:100%; box-sizing:border-box; padding:14px; border-radius:16px; border:1.5px solid var(--border); background:var(--bg); color:var(--text); font-family:inherit; font-size:calc(15.5px * var(--fs,1)); box-shadow:0 3px 6px rgba(0,0,0,.14) inset, 0 -1px 0 rgba(255,255,255,.35) inset;}
+#cmOutOverlay .field input:focus,#cmOutOverlay .field select:focus{outline:none; border-color:#ff8a2b; box-shadow:0 3px 6px rgba(0,0,0,.1) inset, 0 0 0 3px rgba(255,138,43,.22);}
+#cmOutOverlay #cmoAmt{font-size:calc(26px * var(--fs,1)); font-weight:900; text-align:center; color:#d9570a; letter-spacing:1px;}
+#cmOutOverlay .modal-actions{position:static; background:none; border:0; padding:0; margin-top:16px; display:flex; gap:12px;}
+#cmOutOverlay .modal-actions button{flex:1; padding:15px; border-radius:18px; font-weight:900; font-size:calc(16px * var(--fs,1)); border:0; cursor:pointer; transition:transform .08s, box-shadow .08s;}
+#cmOutOverlay .btn-save{color:#fff; background:linear-gradient(180deg,#ffb066,#ff8a2b 50%,#e0600a); text-shadow:0 1px 2px rgba(0,0,0,.35); box-shadow:0 2px 0 rgba(255,255,255,.5) inset, 0 -3px 0 rgba(0,0,0,.14) inset, 0 6px 0 #a64400, 0 14px 18px rgba(224,96,10,.35);}
+#cmOutOverlay .btn-cancel{flex:.6 !important; color:var(--text); background:linear-gradient(180deg,#fff,#e7ebf1); box-shadow:0 2px 0 #fff inset, 0 6px 0 rgba(0,0,0,.18), 0 12px 16px rgba(0,0,0,.12);}
+#cmOutOverlay .modal-actions button:active{transform:translateY(5px);}
+#cmOutOverlay .btn-save:active{box-shadow:0 2px 0 rgba(255,255,255,.5) inset, 0 1px 0 #a64400;}
+#cmOutOverlay .btn-cancel:active{box-shadow:0 1px 0 rgba(0,0,0,.18);}
+#cmOutOverlay .cmo-logh{margin:26px 4px 12px;}
+@media (prefers-reduced-motion:reduce){#cmOutOverlay .cmo-sph,#cmOutOverlay .cmo-sph::after,#cmOutOverlay .cmo-sph i,#cmOutOverlay .cmo-hero-ico,#cmOutOverlay .cmo-hero-ico i{animation:none;}}
+/* ===== SPEND-FROM-MONEY FULL PAGE 3D END ===== */
+
+/* ===== SPEND PAGE: STATIC ICONS + STAT BOXES START ===== */
+#cmOutOverlay .cmo-sph,#cmOutOverlay .cmo-sph::after,#cmOutOverlay .cmo-sph i,#cmOutOverlay .cmo-hero-ico,#cmOutOverlay .cmo-hero-ico i{animation:none !important;}
+#cmOutOverlay .cmo-sph::after{display:none;}
+#cmOutOverlay .cmo-stats{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:4px 0 16px; padding:0; border:0;}
+#cmOutOverlay .cmo-stat{position:relative; display:flex; flex-direction:column; align-items:stretch; gap:8px; min-width:0; padding:12px 12px 14px; border-radius:20px; overflow:hidden;
+  background:linear-gradient(180deg,var(--stA),var(--card) 62%); border:1px solid var(--border);
+  box-shadow:0 2px 0 rgba(255,255,255,.7) inset, 0 6px 0 var(--stD), 0 14px 18px rgba(0,0,0,.14);}
+#cmOutOverlay .cmo-stat:nth-child(1){--stA:rgba(176,140,255,.28); --stD:rgba(90,50,200,.55);}
+#cmOutOverlay .cmo-stat:nth-child(2){--stA:rgba(90,215,165,.30); --stD:rgba(10,120,80,.55);}
+#cmOutOverlay .cmo-stat .cmo-sph{width:38px; height:38px; font-size:calc(19px * var(--fs,1)); position:absolute; top:10px; inset-inline-end:10px;}
+#cmOutOverlay .cmo-st{display:flex; flex-direction:column; gap:6px; min-width:0; padding-inline-end:46px; line-height:1.4;}
+#cmOutOverlay .cmo-st small{font-weight:900; font-size:calc(13px * var(--fs,1)); color:var(--text); opacity:.85; line-height:1.45;}
+#cmOutOverlay .cmo-st b{display:block; font-weight:900; font-size:calc(24px * var(--fs,1)); line-height:1.2; color:var(--text); overflow-wrap:anywhere; margin-top:2px;}
+#cmOutOverlay .cmo-stat:nth-child(1) .cmo-st b{color:#5b34c8;}
+#cmOutOverlay .cmo-stat:nth-child(2) .cmo-st b{color:#0a7a54;}
+#cmOutOverlay .cmo-stat:active{transform:translateY(3px);}
+
+:root[data-theme="dark"] #cmOutOverlay .cmo-stat:nth-child(1) .cmo-st b{color:#c9b3ff;}
+:root[data-theme="dark"] #cmOutOverlay .cmo-stat:nth-child(2) .cmo-st b{color:#6ef0bd;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #cmOutOverlay .cmo-stat:nth-child(1) .cmo-st b{color:#c9b3ff;} :root:not([data-theme="light"]) #cmOutOverlay .cmo-stat:nth-child(2) .cmo-st b{color:#6ef0bd;} }
+/* ===== SPEND PAGE: STATIC ICONS + STAT BOXES END ===== */
+/* ===== 8335: بطاقة «صرف جديد» = أيقونة النقود + الاسم بس (من غير دايرة ولا مستطيل) START ===== */
+#cmOutOverlay .cmo-hero{background:none !important; box-shadow:none !important; border:0 !important; border-radius:0 !important; padding:6px 0 !important; margin:2px 0 14px !important; color:var(--text) !important;}
+#cmOutOverlay .cmo-hero::before{display:none !important;}
+#cmOutOverlay .cmo-hero-ico{width:auto !important; height:auto !important; margin:0 auto 2px !important; border-radius:0 !important; background:none !important; border:0 !important; box-shadow:none !important; font-size:calc(44px * var(--fs,1)) !important;}
+#cmOutOverlay .cmo-hero-ico i{filter:none !important;}
+#cmOutOverlay .cmo-hero-t{color:var(--text) !important; text-shadow:none !important;}
+/* ===== 8335 END ===== */
+
+/* ===== SPEND PAGE: GLASS ROW + VIVID ICONS + TIDY STATS START ===== */
+.sp-blue{--sa:#bcdcff; --sb:#2f7bff; --sg:rgba(30,100,230,.55); --ss:rgba(30,100,230,.4);}
+.sp-orange{--sa:#ffd2a3; --sb:#ff7a00; --sg:rgba(230,100,0,.55); --ss:rgba(230,100,0,.4);}
+.sp-green{--sa:#b9f3d8; --sb:#12b27a; --sg:rgba(10,150,100,.55); --ss:rgba(10,150,100,.4);}
+.sp-gold{--sa:#fff0a6; --sb:#f5b800; --sg:rgba(220,150,0,.55); --ss:rgba(220,150,0,.4);}
+.sp-amber{--sa:#ffe0a8; --sb:#f08c00; --sg:rgba(215,115,0,.55); --ss:rgba(215,115,0,.4);}
+.sp-violet{--sa:#dccbff; --sb:#7a4be8; --sg:rgba(100,50,210,.55); --ss:rgba(100,50,210,.4);}
+.sp-teal{--sa:#b4f1f3; --sb:#0fa7ad; --sg:rgba(5,130,140,.55); --ss:rgba(5,130,140,.4);}
+.sp-brown{--sa:#f1d2b0; --sb:#b9733a; --sg:rgba(140,80,30,.55); --ss:rgba(140,80,30,.4);}
+#cmOutOverlay .cmo-sph{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95) 0%,var(--sa) 28%,var(--sb) 100%);}
+#cmOutOverlay button.cmo-ic .cmo-sph{filter:none;}
+#cmOutOverlay button.cmo-ic .cmo-lb{opacity:.85;}
+#cmOutOverlay #cmoKinds{position:relative; gap:2px; margin:6px 0 16px; padding:14px 6px 10px; border-radius:24px; border:1.5px solid rgba(255,255,255,.75); overflow:hidden;
+  background:linear-gradient(135deg,rgba(120,180,255,.26),rgba(176,140,255,.2) 48%,rgba(90,215,165,.24));
+  -webkit-backdrop-filter:blur(12px) saturate(1.3); backdrop-filter:blur(12px) saturate(1.3);
+  box-shadow:0 2px 3px rgba(255,255,255,.85) inset, 0 -10px 18px rgba(255,255,255,.12) inset, 0 5px 0 rgba(0,0,0,.08), 0 14px 20px rgba(60,80,140,.18);}
+#cmOutOverlay #cmoKinds::before{content:""; position:absolute; inset:0 0 58% 0; background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0)); pointer-events:none;}
+:root[data-theme="dark"] #cmOutOverlay #cmoKinds{border-color:rgba(255,255,255,.22); background:linear-gradient(135deg,rgba(120,180,255,.16),rgba(176,140,255,.12) 48%,rgba(90,215,165,.14)); box-shadow:0 1px 2px rgba(255,255,255,.2) inset, 0 5px 0 rgba(0,0,0,.25), 0 14px 20px rgba(0,0,0,.35);}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #cmOutOverlay #cmoKinds{border-color:rgba(255,255,255,.22); background:linear-gradient(135deg,rgba(120,180,255,.16),rgba(176,140,255,.12) 48%,rgba(90,215,165,.14)); box-shadow:0 1px 2px rgba(255,255,255,.2) inset, 0 5px 0 rgba(0,0,0,.25), 0 14px 20px rgba(0,0,0,.35);} }
+#cmOutOverlay #cmoKinds button.cmo-ic{position:relative; z-index:1;}
+/* مربعا الإجمالي: ترتيب موحّد في المنتصف */
+#cmOutOverlay .cmo-stats{align-items:stretch;}
+#cmOutOverlay .cmo-stat{align-items:center; text-align:center; gap:9px; padding:14px 8px 16px;}
+#cmOutOverlay .cmo-stat .cmo-sph{position:relative; top:auto; inset-inline-end:auto; width:42px; height:42px; font-size:calc(21px * var(--fs,1)); margin:0 auto;}
+#cmOutOverlay .cmo-st{align-items:center; justify-content:flex-start; width:100%; padding:0; gap:7px; flex:1;}
+#cmOutOverlay .cmo-st small{display:flex; align-items:center; justify-content:center; text-align:center; min-height:2.9em; font-size:calc(13px * var(--fs,1)); font-weight:900; line-height:1.45; opacity:1; padding:0 2px;}
+#cmOutOverlay .cmo-st b{width:100%; text-align:center; font-size:calc(24px * var(--fs,1)); font-weight:900; line-height:1.15; letter-spacing:.3px; font-variant-numeric:tabular-nums; padding-top:8px; border-top:1px dashed var(--border); margin:0;}
+/* ===== SPEND PAGE: GLASS ROW + VIVID ICONS + TIDY STATS END ===== */
+
+/* ===== SPEND PAGE: SEPARATE CARDS START ===== */
+#cmOutOverlay #cmoKinds{margin:4px 0 20px; padding:16px 6px 12px; border-radius:26px;
+  box-shadow:0 2px 3px rgba(255,255,255,.9) inset, 0 -10px 18px rgba(255,255,255,.14) inset, 0 8px 0 rgba(60,70,120,.22), 0 20px 26px rgba(40,60,120,.22);}
+#cmOutOverlay .cmo-stats{margin:0 0 20px; gap:14px;}
+#cmOutOverlay .cmo-stat{border-radius:22px; box-shadow:0 2px 0 rgba(255,255,255,.8) inset, 0 7px 0 var(--stD), 0 18px 22px rgba(0,0,0,.16);}
+#cmOutOverlay .cmo-card{margin-top:2px;}
+/* 8317: صفحة «صرف من الأموال» — أيقونات نوع الصرف (المتاح / نقدي / حسابات / فوايد / معاش) بقت أيقونات بس من غير دايرة */
+#cmOutOverlay #cmoKinds .cmo-sph{width:auto; height:auto; min-width:46px; min-height:44px; border-radius:0; border:0; background:none !important; box-shadow:none !important; font-size:calc(34px * var(--fs,1)); animation:none; transition:transform .18s;}
+#cmOutOverlay #cmoKinds .cmo-sph::before,#cmOutOverlay #cmoKinds .cmo-sph::after{content:none !important; display:none !important;}
+#cmOutOverlay #cmoKinds .cmo-sph i{filter:drop-shadow(0 3px 3px rgba(0,0,0,.28));}
+#cmOutOverlay #cmoKinds button.cmo-ic .cmo-sph{filter:saturate(.75) opacity(.72); transform:none;}
+#cmOutOverlay #cmoKinds button.cmo-ic.active .cmo-sph{filter:none; transform:scale(1.22); box-shadow:none !important;}
+#cmOutOverlay #cmoKinds button.cmo-ic.active .cmo-sph i{filter:drop-shadow(0 0 9px var(--sg)) drop-shadow(0 3px 3px rgba(0,0,0,.3));}
+#cmOutOverlay #cmoKinds button.cmo-ic:active .cmo-sph{transform:translateY(3px) scale(.94);}
+/* ===== SPEND PAGE: SEPARATE CARDS END ===== */
+
+/* ===== SPEND PAGE: DEST ROW BACK TO BOXES START ===== */
+#cmOutOverlay #cmoDest{display:flex; gap:8px; margin:8px 2px 16px !important; justify-content:flex-start; align-items:stretch;}
+/* ===== SPEND PAGE: DEST ROW BACK TO BOXES END ===== */

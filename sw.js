@@ -1,5 +1,5 @@
 /* Service Worker — أموالي AtoZ (العمل بدون إنترنت) */
-const VERSION = '2026-12-10.8566';
+const VERSION = '2026-12-10.8568';
 // كاش مستقل لكل نسخة/مجلد (مش بيمسح كاش النسخ التانية)
 const SCOPE_ID = ((self.registration && self.registration.scope) || self.location.href).replace(/[^a-z0-9]+/gi, '-');
 const CACHE_PREFIX = 'amwali-' + SCOPE_ID + '-';
@@ -7,6 +7,15 @@ const CACHE = CACHE_PREFIX + VERSION;
 const SHELL = [
   './',
   'index.html',
+  'styles-1.css?v=8568',
+  'styles-2.css?v=8568',
+  'styles-3.css?v=8568',
+  'code-1.js?v=8568',
+  'code-2.js?v=8568',
+  'code-3.js?v=8568',
+  'code-4.js?v=8568',
+  'code-5.js?v=8568',
+  'code-6.js?v=8568',
   'manifest.webmanifest',
   'favicon-48.png',
   'icon-192.png',
@@ -36,7 +45,7 @@ self.addEventListener('install', (event) => {
       return false;
     }));
     // لو صفحة التطبيق نفسها ما اتخزّنتش، نلغي التثبيت: النسخة الشغّالة قبلها (وكاشها) تفضل زي ما هي بدل ما يبقى عندنا كاش فاضي
-    if (!got[0] && !got[1]) { await caches.delete(CACHE); throw new Error('shell not cached'); }
+    if ((!got[0] && !got[1]) || SHELL.some((u, i) => u.indexOf('?v=') > 0 && !got[i])) { await caches.delete(CACHE); throw new Error('shell not cached'); }
     await self.skipWaiting();
   })());
 });
@@ -107,7 +116,7 @@ self.addEventListener('fetch', (event) => {
     if (req.mode === 'navigate') { event.respondWith(handleNavigate(req)); return; }
     // طلب فحص النسخة الجديدة (index.html?_=رقم) لازم يروح للنت مباشرة: لو رجّعناله النسخة المخزّنة مش هيشوف أي تحديث، ولو خزّناه الكاش هيكبر مع كل فتحة
     if (url.searchParams.has('_')) return;
-    event.respondWith(staleWhileRevalidate(req));
+    event.respondWith(staleWhileRevalidate(req, url.searchParams.has('v')));
     return;
   }
   if (CACHEABLE_HOSTS.indexOf(url.hostname) > -1) { event.respondWith(staleWhileRevalidate(req, true)); }
