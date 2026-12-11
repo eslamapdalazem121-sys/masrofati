@@ -461,3 +461,57 @@
   window.renderCapGold = function(){ var r = rc.apply(this, arguments); refresh(); return r; };
   refresh();
 })();
+
+/* ٨٥٨٤: السعر اللحظي داخل أيقونة العملة/السبيكة + إظهار/إخفاء وتنسيق */
+(function(){
+  var ov = document.getElementById('capGoldOverlay'), mod = document.getElementById('gdIcoOverlay'); if(!ov || !mod) return;
+  var TYPED = /\s*[0-9٠-٩][0-9٠-٩,٬.]*\s*ج(\.م)?\s*$/;
+  var SIZES = {s: '.9em', m: '1.1em', l: '1.35em'}, COLORS = {auto: '', green: '#0a7a45', red: '#b3261e', blue: '#1257b0'};
+  function decorate(){
+    var map = {};
+    goldPieces().forEach(function(x){
+      if(!x.ico) return; var m = map[x.ico] || (map[x.ico] = 0), cp = glSellPpg(x.karat);
+      map[x.ico] = m + (cp > 0 ? cgInt((Number(x.grams) || 0) * cp) : cgInt(x.amount));
+    });
+    Array.prototype.forEach.call(ov.querySelectorAll('.gd-tabs .gdi-c'), function(b){
+      var c = window.gdIcoGet(b.dataset.id); if(!c) return;
+      var tn = null; for(var i = 0; i < b.childNodes.length; i++){ if(b.childNodes[i].nodeType === 3){ tn = b.childNodes[i]; break; } }
+      var p = c.price || {}, on = p.on !== false, has = map[c.id] > 0;
+      var name = (!on || has) ? (c.name.replace(TYPED, '') || c.name) : c.name;
+      if(tn && tn.nodeValue !== name) tn.nodeValue = name;
+      var el = b.querySelector('.gdp');
+      if(!on || !has){ if(el) el.remove(); return; }
+      if(!el){ el = document.createElement('b'); el.className = 'gdp'; el.style.cssText = 'display:block;font-weight:900;white-space:nowrap;'; b.insertBefore(el, b.querySelector('.gdi-ed')); }
+      el.style.fontSize = SIZES[p.size] || SIZES.m;
+      el.style.color = COLORS[p.color] || '';
+      var txt = fmt(map[c.id]) + ' ج'; if(el.textContent !== txt) el.textContent = txt;
+    });
+  }
+  function refresh(){ try{ decorate(); }catch(e){ console.error(e); } }
+
+  var f = document.createElement('div'); f.className = 'field';
+  f.innerHTML = '<label style="display:flex;align-items:center;gap:8px;font-weight:800;"><input type="checkbox" id="gdpOn" style="width:20px;height:20px;"> إظهار السعر اللحظي على الأيقونة</label>'
+    + '<label>حجم السعر</label><select id="gdpSize"><option value="s">صغير</option><option value="m">وسط</option><option value="l">كبير</option></select>'
+    + '<label>لون السعر</label><select id="gdpColor"><option value="auto">تلقائي</option><option value="green">أخضر</option><option value="red">أحمر</option><option value="blue">أزرق</option></select>';
+  mod.querySelector('.field').after(f);
+  function $(id){ return document.getElementById(id); }
+  var editing = null;
+  var open0 = window.gdIcoOpen; window.gdIcoOpen = function(id){
+    open0(id); editing = id || null; var c = id ? window.gdIcoGet(id) : null, p = (c && c.price) || {};
+    $('gdpOn').checked = p.on !== false; $('gdpSize').value = p.size || 'm'; $('gdpColor').value = p.color || 'auto';
+  };
+  var save0 = window.gdIcoSave; window.gdIcoSave = function(){
+    if(!$('gdiName').value.trim()) return save0();
+    var p = {on: $('gdpOn').checked, size: $('gdpSize').value, color: $('gdpColor').value}, id = editing;
+    save0();
+    var a = data.goldIcons || [], c = id ? window.gdIcoGet(id) : a[a.length - 1];
+    if(c){
+      c.price = p; save();
+      try{ var bk = JSON.parse(localStorage.getItem('masrofati_goldicons_bk_v1')) || {}; localStorage.setItem('masrofati_goldicons_bk_v1', JSON.stringify({icons: a, del: bk.del || []})); }catch(e){}
+      window.gdIcoTiles();
+    }
+  };
+  var tl = window.gdIcoTiles; window.gdIcoTiles = function(){ var r = tl.apply(this, arguments); refresh(); return r; };
+  var rc = window.renderCapGold; window.renderCapGold = function(){ var r = rc.apply(this, arguments); refresh(); return r; };
+  refresh();
+})();
