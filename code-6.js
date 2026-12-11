@@ -533,3 +533,50 @@
     + D + '.has-spend .day-amt{color:#b00020 !important;-webkit-text-fill-color:#b00020 !important;font-size:calc(17px * var(--fs,1)) !important;}';
   document.head.appendChild(st);
 })();
+
+/* ٨٥٨٦: وضوح الكتابة والأرقام الباهتة في باقي التطبيق */
+(function(){
+  var st = document.createElement('style'); st.id = 'clear8586';
+  var DARK = '--muted:#dbe4f0 !important;', LIGHT = '--muted:#374151 !important;';
+  st.textContent =
+    'html:root, html:root body{' + LIGHT + '}'
+    + '@media (prefers-color-scheme: dark){html:root:not([data-theme="light"]), html:root:not([data-theme="light"]) body{' + DARK + '}}'
+    + 'html:root[data-theme="dark"], html:root[data-theme="dark"] body{' + DARK + '}'
+    + 'html body small, html body .cal-s, html body .hc-date{opacity:1 !important;font-weight:800 !important;}'
+    + 'html body .cal-head .cal-t, html body .cal-head .cal-s{color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;opacity:1 !important;}'
+    + 'html body #homeStats, html body #homeStats *{opacity:1 !important;filter:none !important;text-shadow:none !important;}'
+    + 'html body #homeStats > * *{color:#111827 !important;-webkit-text-fill-color:#111827 !important;font-weight:900 !important;}';
+  document.head.appendChild(st);
+})();
+(function(){ var st = document.createElement('style'); st.textContent = 'html body #bkStatus{background:#1b2433 !important;} html body #bkStatus *{color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;text-shadow:none !important;}'; document.head.appendChild(st); })();
+
+/* ٨٥٨٦: وضوح «إجمالي الأموال» + لون المجموعة مختلف عن بطاقاتها */
+(function(){
+  var st = document.createElement('style'); st.id = 'clear8586';
+  var M = 'html body #capMoneyOverlay #cmChipAll';
+  var G = 'html body :is(#gdPcOverlay,#capGoldOverlay,#capMoneyOverlay) .cap-grp-wrap > .cap-grp';
+  var C = 'html body :is(#gdPcOverlay,#capGoldOverlay,#capMoneyOverlay) .cap-grp-body .gi-row';
+  function ink(c){ return 'color:' + c + ' !important;-webkit-text-fill-color:' + c + ' !important;opacity:1 !important;text-shadow:none !important;'; }
+  st.textContent =
+    M + '{background:#101a2b !important;opacity:1 !important;filter:none !important;}'
+    + M + ' small, ' + M + ' #cmTotal, ' + M + ' #cmTotal *, ' + M + ' .cm-all-body, ' + M + ' .cz-last, ' + M + ' .cz-last *{' + ink('#ffffff') + 'font-weight:900 !important;}'
+    + M + ' .cz-mut{' + ink('#cbd5e1') + '}'
+    + M + ' .cz-ch.up, ' + M + ' .cz-ch.up *{' + ink('#34d399') + '}'
+    + M + ' .cz-ch.down, ' + M + ' .cz-ch.dn, ' + M + ' .cz-ch.down *, ' + M + ' .cz-ch.dn *{' + ink('#ff7b8a') + '}'
+    + M + ' svg text{fill:#e5e7eb !important;opacity:1 !important;font-weight:800;}'
+    + G + '{background:linear-gradient(180deg,#ffe58f,#f5bd16) !important;}'
+    + G + ' > b, ' + G + ' > b *, ' + G + ' > small, ' + G + ' > span:not(.plus-badge){' + ink('#1f1500') + 'font-weight:900 !important;}'
+    + G + ' .pc-c{background:#fff !important;}'
+    + G + ' .pc-c small, ' + G + ' .pc-c em{' + ink('#1f2937') + '}'
+    + G + ' .pc-c:not(.gl-pos):not(.gl-neg) b{' + ink('#0b1220') + '}'
+    + G + '::before, ' + G + '::after{display:none !important;}'
+    + G + ' > small{background:#fff !important;border-radius:10px;padding:3px 10px;}'
+    + G + ' > b .gt{' + ink('#1f1500') + 'background:none !important;}'
+    + M + ' ~ *, html body #capMoneyOverlay #cmChipAll [class^=cz-]:not(.cz-last){opacity:1 !important;}'
+    + M + ' [class*=cz-] small, ' + M + ' [class*=cz-] span:not(.cz-last):not(.up):not(.down), ' + M + ' [class*=cz-] em{color:#cbd5e1 !important;-webkit-text-fill-color:#cbd5e1 !important;opacity:1 !important;}'
+    + C + '{background:#14243a !important;}'
+    + C + ' .pc-name, ' + C + ' .it-name, ' + C + ' .gi-name{' + ink('#ffffff') + 'font-weight:900 !important;}'
+    + C + ' .pc-tags, ' + C + ' .pc-date, ' + C + ' .pc-date *{' + ink('#ffe08a') + 'font-weight:800 !important;}'
+    + C + ' .pc-val{' + ink('#ffffff') + 'font-weight:900 !important;}';
+  document.head.appendChild(st);
+})();
