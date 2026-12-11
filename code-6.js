@@ -580,3 +580,21 @@
     + C + ' .pc-val{' + ink('#ffffff') + 'font-weight:900 !important;}';
   document.head.appendChild(st);
 })();
+
+
+/* ٨٥٨٧: وضوح الكتابة في صفحة حساب الزكاة (الوضع الداكن) */
+(function(){
+  var st = document.createElement('style'); st.id = 'clear8587';
+  var D1 = ':root[data-theme="dark"] ', D2 = ':root:not([data-theme="light"]) ';
+  var rules = [
+    ['.zkd-note', 'color:#ffe9b0 !important;background:rgba(255,179,0,.22) !important;'],
+    ['.zkd-note.sh', 'color:#e6efff !important;background:rgba(120,160,235,.22) !important;'],
+    ['.zkd-dateinfo', 'color:#e6efff !important;background:rgba(120,160,235,.22) !important;']
+  ];
+  var css = '';
+  rules.forEach(function(r){ css += D1 + '#zkcOverlay ' + r[0] + '{' + r[1] + '}'; });
+  css += '@media (prefers-color-scheme: dark){';
+  rules.forEach(function(r){ css += D2 + '#zkcOverlay ' + r[0] + '{' + r[1] + '}'; });
+  css += '}';
+  st.textContent = css; document.head.appendChild(st);
+})();
