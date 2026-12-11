@@ -515,3 +515,21 @@
   var rc = window.renderCapGold; window.renderCapGold = function(){ var r = rc.apply(this, arguments); refresh(); return r; };
   refresh();
 })();
+
+/* ٨٥٨٥: وضوح الكتابة في بطاقات المصروفات والتقرير اليومي */
+(function(){
+  var st = document.createElement('style'); st.id = 'clear8585';
+  var G = 'html body #groupsList ', H = G + '.group-head ', D = 'html body #dailyReportGrid .day-card';
+  st.textContent =
+    G + '.group-head, ' + G + '.item-row{background:#14243a !important;opacity:1 !important;filter:none !important;}'
+    + H + '.gname, ' + H + '.gname .txt, ' + G + '.item-row .it-name{color:#fff !important;-webkit-text-fill-color:#fff !important;font-weight:900 !important;opacity:1 !important;text-shadow:none !important;}'
+    + H + '.gdate, ' + H + '.gdate *, ' + G + '.item-row .item-date, ' + G + '.item-row .item-date *{color:#ffe08a !important;-webkit-text-fill-color:#ffe08a !important;font-weight:800 !important;font-size:calc(13.5px * var(--fs,1)) !important;opacity:1 !important;text-shadow:none !important;}'
+    + H + '.gtotal, ' + G + '.item-row .it-amt{background:#fff !important;color:#06294d !important;-webkit-text-fill-color:#06294d !important;font-weight:900 !important;font-size:calc(19px * var(--fs,1)) !important;opacity:1 !important;text-shadow:none !important;border-radius:12px;padding:4px 12px;}'
+    + D + '{background:#25303f !important;opacity:1 !important;filter:none !important;}'
+    + D + '.has-spend{background:#fff !important;}'
+    + D + ' *{opacity:1 !important;text-shadow:none !important;}'
+    + D + ' .day-weekday, ' + D + ' .day-num, ' + D + ' .day-amt{color:#fff !important;-webkit-text-fill-color:#fff !important;font-weight:900 !important;background:transparent !important;}'
+    + D + '.has-spend .day-weekday, ' + D + '.has-spend .day-num{color:#111827 !important;-webkit-text-fill-color:#111827 !important;}'
+    + D + '.has-spend .day-amt{color:#b00020 !important;-webkit-text-fill-color:#b00020 !important;font-size:calc(17px * var(--fs,1)) !important;}';
+  document.head.appendChild(st);
+})();
