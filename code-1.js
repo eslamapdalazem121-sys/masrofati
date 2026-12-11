@@ -196,7 +196,7 @@ function applySettings(s){
   const isDark = s.theme === 'dark' || (s.theme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const baseBg   = isDark ? '#0f1115' : '#eef1f6';
   const baseBg2  = isDark ? '#14171c' : '#e6ebf3';
-  const baseCard = isDark ? '#1b1e24' : '#ffffff';
+  const baseCard = isDark ? '#152a52' : '#ffffff';
   root.style.setProperty('--bg', shade(baseBg, Math.round(off*0.3)));
   root.style.setProperty('--bg2', shade(baseBg2, Math.round(off*0.3)));
   root.style.setProperty('--card', shade(baseCard, Math.round(off*0.3)));

@@ -66,8 +66,8 @@
 #capGoldOverlay .cap-grp b .ga{font-size:calc(19px * var(--fs,1)); font-weight:900; color:var(--text);}
 #capGoldOverlay, #capGoldOverlay *{overflow-anchor:none;}
 #capGoldOverlay{--mchl:rgba(255,255,255,.95); --mcsh:rgba(30,41,59,.13); --mcbtn:#ffffff; --mcbtn2:#e6ebf3;}
-:root[data-theme="dark"] #capGoldOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #capGoldOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;} }
+:root[data-theme="dark"] #capGoldOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #capGoldOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;} }
 #capGoldOverlay .cap-grp{position:relative; padding:13px 14px; border-radius:22px; box-shadow:inset 0 3px 0 rgba(255,255,255,.65), inset 0 -4px 0 rgba(0,0,0,.10), 0 7px 0 rgba(0,0,0,.14), 0 16px 22px var(--mcsh); transform:translateY(-1px); transition:transform .1s, box-shadow .1s;}
 #capGoldOverlay .cap-grp:active{transform:translateY(5px); box-shadow:inset 0 3px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.08), 0 2px 0 rgba(0,0,0,.14), 0 5px 9px var(--mcsh);}
 #capGoldOverlay .cap-grp::after{content:""; position:absolute; inset:3px 10px auto 10px; height:34%; border-radius:18px 18px 40px 40px; background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0)); pointer-events:none;}
@@ -147,8 +147,8 @@
 #cmOutOverlay .gi-sumrow > .gi-chip.on, #cmOutOverlay .gi-sumrow > .gi-chip.on{outline:3px solid #12b27a; outline-offset:-1px; transform:translateY(3px); box-shadow:0 2px 0 var(--te), 0 5px 8px rgba(0,0,0,.12), inset 0 1px 0 #fff;}
 /* ===== صفحة «مصادر المصروف المنزلي» كاملة وبتصميم 3D + كل يوم بتاريخه ومدخلاته ===== */
 #incomeSourcesOverlay{--mchl:rgba(255,255,255,.95); --mcsh:rgba(30,41,59,.13); --mcbtn:#ffffff; --mcbtn2:#e6ebf3;}
-:root[data-theme="dark"] #incomeSourcesOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #incomeSourcesOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;} }
+:root[data-theme="dark"] #incomeSourcesOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #incomeSourcesOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;} }
 #incomeSourcesOverlay .modal-box{width:100%; max-width:none; height:100%; max-height:none; border-radius:0; overflow-y:auto; position:relative; padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px));}
 #incomeSourcesOverlay .inc-title{margin:4px 0 14px; padding-inline-start:46px; font-size:calc(16px * var(--fs,1)); font-weight:900; line-height:1.3;}
 #incomeSourcesOverlay .inc-title small{display:block; font-size:calc(11.5px * var(--fs,1)); font-weight:700; color:var(--muted);}
@@ -251,8 +251,8 @@ html{ overscroll-behavior:none; }
 .lg-hidden{display:none !important;}
 /* ===== صفحة «صرف من الدخل العام» كاملة وبتصميم 3D ===== */
 #giOutOverlay{--mchl:rgba(255,255,255,.95); --mcsh:rgba(30,41,59,.13); --mcbtn:#ffffff; --mcbtn2:#e6ebf3;}
-:root[data-theme="dark"] #giOutOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #giOutOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;} }
+:root[data-theme="dark"] #giOutOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #giOutOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;} }
 #giOutOverlay .modal-box{width:100%; max-width:none; height:100%; max-height:none; border-radius:0; overflow-y:auto; position:relative; padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px));}
 #giOutOverlay .gio-title{margin:4px 0 14px; padding-inline-start:46px; font-size:calc(16px * var(--fs,1)); font-weight:900; line-height:1.4;}
 #giOutOverlay .gi-sumrow{gap:10px; margin:6px 2px 16px; flex-wrap:wrap;}
@@ -294,8 +294,8 @@ html{ overscroll-behavior:none; }
 #giOutOverlay .gi-row > button:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.2);}
 /* ===== صفحة «صرف من الأموال» كاملة وبتصميم 3D + سجل الصرف بالأيام ===== */
 #cmOutOverlay{--mchl:rgba(255,255,255,.95); --mcsh:rgba(30,41,59,.13); --mcbtn:#ffffff; --mcbtn2:#e6ebf3;}
-:root[data-theme="dark"] #cmOutOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #cmOutOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;} }
+:root[data-theme="dark"] #cmOutOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #cmOutOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;} }
 #cmOutOverlay .modal-box{width:100%; max-width:none; height:100%; max-height:none; border-radius:0; overflow-y:auto; position:relative; padding-top:calc(18px + env(safe-area-inset-top,0px)); padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));}
 #cmOutOverlay .cmo-title{margin:4px 0 14px; padding-inline-start:46px; font-size:calc(22px * var(--fs,1)); font-weight:900;}
 #cmOutOverlay .cmo-editbar{display:flex; align-items:center; gap:10px; margin:0 2px 12px; padding:11px 14px; border-radius:18px; font-weight:800; line-height:1.5; background:linear-gradient(160deg,#fff4cc,#ffe08a); color:#4a3500; box-shadow:inset 0 2px 0 rgba(255,255,255,.7), 0 5px 0 #d9b04a, 0 11px 16px var(--mcsh);}
@@ -383,7 +383,7 @@ html{ overscroll-behavior:none; }
 
 .mc-empty{margin:6px 2px 14px; padding:18px 12px; border-radius:20px; text-align:center; font-size:calc(14px * var(--fs,1)); font-weight:800; color:var(--muted); border:2px dashed var(--border); background:var(--card);}
 /* الوضع الداكن */
-:root[data-theme="dark"] #capMoneyOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;}
+:root[data-theme="dark"] #capMoneyOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;}
 :root[data-theme="dark"] .gi-row.mc{--mce:#10264f; --mct:#1b2a45;}
 :root[data-theme="dark"] .gi-row.mc.mc-cash{--mce:#0c3a2a; --mct:#16322a;}
 :root[data-theme="dark"] .gi-row.mc.mc-pension{--mce:#4a3705; --mct:#3a3016;}
@@ -393,7 +393,7 @@ html{ overscroll-behavior:none; }
 :root[data-theme="dark"] .mc-gc .gc-v{filter:brightness(1.6) saturate(1.1);}
 :root[data-theme="dark"] .gi-row.mc .mc-sl b,:root[data-theme="dark"] .gi-row.mc .mc-c.rate b{color:var(--mc1);}
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) #capMoneyOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#2c313a; --mcbtn2:#222731;}
+  :root:not([data-theme="light"]) #capMoneyOverlay{--mchl:rgba(255,255,255,.08); --mcsh:rgba(0,0,0,.45); --mcbtn:#213c6e; --mcbtn2:#1a315e;}
   :root:not([data-theme="light"]) .gi-row.mc{--mce:#10264f; --mct:#1b2a45;}
   :root:not([data-theme="light"]) .gi-row.mc.mc-cash{--mce:#0c3a2a; --mct:#16322a;}
   :root:not([data-theme="light"]) .gi-row.mc.mc-pension{--mce:#4a3705; --mct:#3a3016;}

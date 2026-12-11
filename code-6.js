@@ -584,7 +584,7 @@
 
 /* ٨٥٨٧: وضوح الكتابة في صفحة حساب الزكاة (الوضع الداكن) */
 (function(){
-  var st = document.createElement('style'); st.id = 'clear8587';
+  var st = document.createElement('style'); st.id = 'clear8588';
   var D1 = ':root[data-theme="dark"] ', D2 = ':root:not([data-theme="light"]) ';
   var rules = [
     ['.zkd-note', 'color:#ffe9b0 !important;background:rgba(255,179,0,.22) !important;'],
