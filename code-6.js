@@ -584,7 +584,7 @@
 
 /* ٨٥٨٧: وضوح الكتابة في صفحة حساب الزكاة (الوضع الداكن) */
 (function(){
-  var st = document.createElement('style'); st.id = 'clear8590';
+  var st = document.createElement('style'); st.id = 'clear8592';
   var D1 = ':root[data-theme="dark"] ', D2 = ':root:not([data-theme="light"]) ';
   var rules = [
     ['.zkd-note', 'color:#ffe9b0 !important;background:rgba(255,179,0,.22) !important;'],
@@ -599,7 +599,7 @@
   st.textContent = css; document.head.appendChild(st);
 })();
 
-/* 8590: تركيز 👁 — تغبيش أي مبلغ مالي في التطبيق كله (رأس المال، الذهب، الشهريات، المصروفات، الزكاة) */
+/* 8592: تركيز 👁 — تغبيش أي مبلغ مالي في التطبيق كله (رأس المال، الذهب، الشهريات، المصروفات، الزكاة) */
 (function(){
   var DIG = '[0-9\u0660-\u0669\u06F0-\u06F9]';
   var SEP = '[,\u066C]', DEC = '[.\u066B]';
@@ -689,4 +689,90 @@
       .observe(document.body, {attributes:true, attributeFilter:['class']});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* 8592: الفجوة السعرية — الفرق بين سعر جرام ٢٤ في الصاغة وسعره العالمي محوّلًا بالدولار الرسمي */
+(function(){
+  function nf(n, d){ var o = {minimumFractionDigits: d, maximumFractionDigits: d}; try{ return Number(n).toLocaleString((typeof DIGITS_MODE !== 'undefined' && DIGITS_MODE === 'en') ? 'en-US' : 'ar-EG', o); }catch(e){ return Number(n).toFixed(d); } }
+  function calc(){
+    try{
+      var g = (typeof _gl !== 'undefined' && _gl) ? _gl : null; if(!g) return null;
+      var usd = Number(g.usd) || 0, loc = Number(g.localP24) || 0, rate = Number(glRate()) || 0, OZ = (typeof GL_OZ !== 'undefined' ? GL_OZ : 31.1035);
+      if(!(usd > 0 && loc > 0 && rate > 0)) return null;
+      var gram = usd / OZ, gap24 = loc - gram * rate;
+      return {gramUsd: gram, local24: loc, rate: rate, impl: loc / gram, gap24: gap24, gap21: gap24 * 21 / 24};
+    }catch(e){ return null; }
+  }
+  var css = '#gapCard{display:block;width:100%;margin:8px 0 10px;padding:12px 14px;border:1px solid var(--border);border-radius:18px;background:var(--card);color:var(--text);text-align:center;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);}'
+   + '#gapCard .gp-t{font-weight:900;font-size:calc(14px * var(--fs,1));}#gapCard .gp-v{font-weight:900;font-size:calc(30px * var(--fs,1));line-height:1.3;direction:ltr;}'
+   + '#gapCard .gp-s{font-weight:800;font-size:calc(12.5px * var(--fs,1));opacity:.85;}#gapCard .gp-h{margin-top:4px;font-weight:900;font-size:calc(12px * var(--fs,1));color:#e5b84a;}'
+   + '.gap-pos{color:#ef4444 !important;}.gap-neg{color:#22c55e !important;}.gap-eq{color:var(--text);}'
+   + '#gapOverlay .gap-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:10px 14px;margin:0 0 12px;color:var(--text);}'
+   + '#gapOverlay .gap-box h4{margin:2px 0 8px;text-align:center;font-weight:900;font-size:calc(17px * var(--fs,1));color:#e5b84a;}'
+   + '#gapOverlay .gap-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-weight:800;font-size:calc(14px * var(--fs,1));}'
+   + '#gapOverlay .gap-r b{direction:ltr;font-weight:900;}#gapOverlay .gap-tx{font-size:calc(13px * var(--fs,1));line-height:1.85;font-weight:600;}#gapOverlay .gap-tx p{margin:0 0 9px;}'
+   + '#gapOverlay .gap-gauge{display:block;margin:0 auto;max-width:360px;width:100%;}';
+  var st = document.createElement('style'); st.id = 'gapCss'; st.textContent = css; document.head.appendChild(st);
+
+  function col(v){ return v > 0.005 ? '#ef4444' : (v < -0.005 ? '#22c55e' : 'inherit'); }
+  function sty(v){ return 'style="color:' + col(v) + ' !important"'; }
+  function cls(v){ return v > 0.005 ? 'gap-pos' : (v < -0.005 ? 'gap-neg' : 'gap-eq'); }
+  function gaugeSvg(v){
+    var cx = 180, cy = 185, R = 150, W = 36, A0 = -135, A1 = 135, i, s = '';
+    function pt(a, r){ var t = (a - 90) * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; }
+    function arc(a, b, r){ var p = pt(a, r), q = pt(b, r); return 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + ((b - a) > 180 ? 1 : 0) + ' 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
+    s += '<svg class="gap-gauge" viewBox="0 0 360 330" role="img" aria-label="عداد الفجوة السعرية"><defs><linearGradient id="gapGr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a6ff3d"/><stop offset=".5" stop-color="#d9a84f"/><stop offset="1" stop-color="#ff4d4d"/></linearGradient></defs>';
+    s += '<path d="' + arc(A0, A1, R - W / 2) + '" fill="none" stroke="url(#gapGr)" stroke-width="' + W + '"/>';
+    for(i = -100; i <= 100; i += 20){
+      var a = i * 135 / 100, p1 = pt(a, R - W - 4), p2 = pt(a, R - W - 14), pl = pt(a, R - W - 32);
+      s += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/>';
+      s += '<text x="' + pl[0].toFixed(1) + '" y="' + (pl[1] + 6).toFixed(1) + '" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor" style="direction:ltr">' + i + '</text>';
+    }
+    var cl = Math.max(-100, Math.min(100, v)), na = cl * 135 / 100, c = v > 0.005 ? '#ef4444' : (v < -0.005 ? '#22c55e' : 'currentColor');
+    var m = pt(0, R + 6);
+    s += '<path d="M' + (m[0] - 9).toFixed(1) + ' ' + (m[1] - 14).toFixed(1) + ' L' + (m[0] + 9).toFixed(1) + ' ' + (m[1] - 14).toFixed(1) + ' L' + m[0].toFixed(1) + ' ' + m[1].toFixed(1) + 'Z" fill="#7CFC00"/>';
+    s += '<g transform="rotate(' + na.toFixed(1) + ' ' + cx + ' ' + cy + ')"><path d="M' + (cx - 11) + ' ' + cy + ' L' + cx + ' ' + (cy - R + 24) + ' L' + (cx + 11) + ' ' + cy + 'Z" fill="#e8c880"/><circle cx="' + cx + '" cy="' + cy + '" r="17" fill="#e8c880"/></g>';
+    s += '<text x="' + cx + '" y="' + (cy + 98) + '" text-anchor="middle" font-size="44" font-weight="900" fill="' + c + '" style="direction:ltr;fill:' + c + ' !important">' + (v > 0 ? '' : '') + nf(v, 2) + '</text>';
+    return s + '</svg>';
+  }
+  function row(l, v){ return '<div class="gap-r"><span>' + l + '</span><b>' + v + '</b></div>'; }
+  function render(){
+    var d = calc(), card = document.getElementById('gapCard');
+    if(card){
+      card.innerHTML = '<div class="gp-t">📊 الفجوة السعرية</div>' + (d ? '<div class="gp-v ' + cls(d.gap24) + '" ' + sty(d.gap24) + '>' + nf(d.gap24, 2) + '</div><div class="gp-s">دولار الصاغة: ' + nf(d.impl, 2) + ' · دولار البنك: ' + nf(d.rate, 2) + '</div>' : '<div class="gp-s">دوس «تحديث» في صفحة الأسعار لتحميل الأسعار</div>') + '<div class="gp-h">اضغط للتفاصيل</div>';
+    }
+    var ov = document.getElementById('gapOverlay'); if(!ov) return;
+    var b = document.getElementById('gapBody');
+    if(!d){ b.innerHTML = '<div class="gap-box"><div class="gap-tx"><p>لسه ما اتحمّلتش الأسعار. ارجع لصفحة أسعار الذهب ودوس «تحديث» الأول.</p></div></div>'; return; }
+    var pos = d.gap24 > 0.005, neg = d.gap24 < -0.005;
+    var h = '<div class="gap-box">' + gaugeSvg(d.gap24) + '</div>';
+    h += '<div class="gap-box"><h4>تفاصيل الأسعار</h4>' + row('سعر الجرام عيار ٢٤ عالميًا:', 'USD ' + nf(d.gramUsd, 2)) + row('سعر الجرام عيار ٢٤ محليًا:', nf(d.local24, 0) + ' جنيه') + row('الذهب محسوب بسعر الدولار:', nf(d.impl, 2) + ' جنيه') + row('سعر الدولار الرسمي:', nf(d.rate, 2) + ' جنيه') + '</div>';
+    h += '<div class="gap-box"><h4>تفاصيل الفجوة السعرية</h4>' + row('الفجوة في عيار ٢٤', '<span class="' + cls(d.gap24) + '" ' + sty(d.gap24) + '>' + nf(d.gap24, 2) + ' جنيه</span>') + row('الفجوة في عيار ٢١', '<span class="' + cls(d.gap21) + '" ' + sty(d.gap21) + '>' + nf(d.gap21, 2) + ' جنيه</span>') + '<div class="gap-tx" style="opacity:.8;margin-top:6px;">الفجوة = سعر جرام ٢٤ في الصاغة − (سعر الجرام العالمي بالدولار × سعر الدولار الرسمي). وعيار ٢١ = فجوة ٢٤ × ٢١ ÷ ٢٤.</div></div>';
+    h += '<div class="gap-box"><h4>' + (pos ? 'الفجوة موجبة' : (neg ? 'الفجوة سالبة' : 'مفيش فجوة')) + '</h4><div class="gap-tx">';
+    h += '<p>الفجوة السعرية هي الفرق بين سعر الذهب في محلات الصاغة وسعره في البورصة العالمية بعد تحويله للجنيه بالدولار الرسمي.</p>';
+    if(pos) h += '<p><b>السعر المحلي أعلى من العالمي.</b> غالبًا الطلب المحلي عالي أو المعروض قليل، أو الدولار في السوق الموازي أغلى من الرسمي، أو التجار بيحطوا احتياطي للمخاطرة.</p><p><b>النصيحة:</b> لو ناوي تشتري استنى لو مش ضروري، لأن السعر المحلي ممكن يرجع ينزل لما السوق يهدى. ولو عندك ذهب فممكن تكون فرصة كويسة للبيع.</p>';
+    else if(neg) h += '<p><b>السعر المحلي أقل من العالمي.</b> ممكن يكون الطلب المحلي ضعيف، أو المعروض كتير، أو التسعير المحلي لسه ما لحقش الارتفاع العالمي.</p><p><b>النصيحة:</b> فرصة مناسبة للشراء، خصوصًا للاستثمار الطويل، لأن السعر المحلي أقل من العالمي وده بيقوّي احتمال الربح بعدين.</p>';
+    else h += '<p>السعر المحلي مطابق تقريبًا للسعر العالمي بالدولار الرسمي.</p>';
+    h += '</div></div>';
+    b.innerHTML = h;
+  }
+  function open(){ var o = document.getElementById('gapOverlay'); if(!o) return; render(); o.classList.add('open'); }
+  function close(){ var o = document.getElementById('gapOverlay'); if(o) o.classList.remove('open'); }
+  window.openGap = open; window.closeGap = close; window.gapRender = render;
+  function build(){
+    if(!document.getElementById('gapOverlay')){
+      var o = document.createElement('div'); o.className = 'modal-overlay'; o.id = 'gapOverlay'; o.style.zIndex = '120';
+      o.innerHTML = '<div class="modal-box gd"><button type="button" class="fs-close" onclick="closeGap()" aria-label="رجوع">✕</button><div class="gd-top"><h3>📊 الفجوة السعرية</h3></div><div id="gapBody"></div></div>';
+      document.body.appendChild(o);
+    }
+    if(!document.getElementById('gapCard')){
+      var host = document.querySelector('#gdPrOverlay .gd-pr-ind'); if(!host) return;
+      var c = document.createElement('div'); c.setAttribute('role', 'button'); c.id = 'gapCard'; c.onclick = open;
+      host.parentNode.insertBefore(c, host.nextSibling);
+    }
+    render();
+  }
+  function wrap(n){ var o = window[n]; if(typeof o !== 'function' || o.__gap) return; var w = function(){ var r = o.apply(this, arguments); try{ render(); }catch(e){} return r; }; w.__gap = 1; window[n] = w; }
+  function init(){ build(); wrap('glInfoPanel'); wrap('glRefreshUI'); wrap('openGdPr'); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
