@@ -2088,7 +2088,9 @@ function createCapGroup(cat){
   const inp = document.getElementById(cat === 'gold' ? 'cgGrpName' : 'cmGrpName'), n = inp.value.trim();
   if(!n){ showToast('اكتب اسم المجموعة', false); return; }
   const g = {id: uid(), name: n, cat, date: Date.now()};
+  if(cat === 'gold' && window._cgNewIco) g.ico = window._cgNewIco;   // الأيقونة اللي اتختارت جوه «مجموعة جديدة»
   capGroups().push(g); inp.value = '';
+  try{ if(cat === 'gold' && window.gdGrpNewReset) window.gdGrpNewReset(); }catch(e){}
   save(); fillGrpSel(cat === 'gold' ? 'cgGrp' : 'cmGrp', cat, g.id);
   if(cat === 'gold') renderCapGold(); else renderCapMoney();
   showToast('تم إنشاء المجموعة «' + n + '»', true);

@@ -261,14 +261,36 @@
   }
   var gst = document.createElement('style'); document.head.appendChild(gst);
   var gcss = document.createElement('style'); gcss.textContent = '.gd-tabs .gdi-g .gdt-coin{width:calc(76px * var(--fs,1));height:calc(76px * var(--fs,1));} .gdg-btn{display:block;width:100%;margin:6px 0 10px;border:0;border-radius:14px;padding:10px;font:inherit;font-weight:800;background:linear-gradient(180deg,#ffe98a,#e5ae2c);color:#4a3200;box-shadow:0 4px 0 #a87a10;}'; document.head.appendChild(gcss);
+  /* ٨٥٩٧: اختيار أيقونة جوه «مجموعة جديدة» (الأيقونة بتتحفظ مع المجموعة أول ما تدوس إنشاء) */
+  (function(){
+    var det = document.getElementById('cgGrpNew'), grid = document.getElementById('cgGrpIcoGrid'), nm = document.getElementById('cgGrpIcoName');
+    if(!det || !grid || !nm) return;
+    window._cgNewIco = null;
+    var built = false;
+    function mark(){
+      Array.prototype.forEach.call(grid.children, function(b){ var on = (b.dataset.k || '') === (window._cgNewIco || ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      var it = ICONS.filter(function(x){ return x[0] === window._cgNewIco; })[0];
+      nm.textContent = it ? it[1] : 'تلقائي';
+    }
+    function build(){
+      if(built) return; built = true; grid.innerHTML = '';
+      var a = document.createElement('button'); a.type = 'button'; a.dataset.k = ''; a.setAttribute('aria-label', 'تلقائي'); a.innerHTML = '<span class="gd-gico-auto">✨</span>تلقائي';
+      a.onclick = function(){ window._cgNewIco = null; mark(); };
+      grid.appendChild(a);
+      ICONS.forEach(function(it){
+        var b = document.createElement('button'); b.type = 'button'; b.dataset.k = it[0]; b.title = it[1]; b.setAttribute('aria-label', it[1]);
+        b.innerHTML = '<span>' + svg(it[0]) + '</span>';
+        b.onclick = function(){ window._cgNewIco = (window._cgNewIco === it[0]) ? null : it[0]; mark(); };
+        grid.appendChild(b);
+      });
+      mark();
+    }
+    det.addEventListener('toggle', function(){ if(det.open) build(); });
+    window.gdGrpNewReset = function(){ window._cgNewIco = null; if(built) mark(); else nm.textContent = 'تلقائي'; det.open = false; };
+  })();
   function grpUi(){
     var id = window._cgGrp, g = grps().filter(function(x){ return x.id === id; })[0]; if(!g) id = window._cgGrp = null;
     gst.textContent = id ? '#cgList .cap-grp-wrap:not([data-gkey="' + id + '"]){display:none !important;}' : '';
-    document.querySelectorAll('#cgList .cap-grp-wrap').forEach(function(w){
-      var k = w.dataset.gkey; if(!k || w.querySelector(':scope > .gdg-btn') || !grps().some(function(x){ return x.id === k; })) return;
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'gdg-btn'; b.textContent = '🖼️ أيقونة المجموعة';
-      b.onclick = function(){ pickOpen(k); }; w.insertBefore(b, w.children[1] || null);
-    });
     var bar = document.getElementById('gdIcoBar');
     if(g && bar){ bar.className = 'on'; bar.innerHTML = '<span class="gdi-b3">' + svg(gIco(g)) + '</span><span></span>'; bar.children[1].textContent = g.name;
       var x = document.createElement('button'); x.type = 'button'; x.textContent = '✕ عرض الكل'; x.onclick = function(){ window._cgGrp = null; renderCapGold(); }; bar.appendChild(x); }

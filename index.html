@@ -191,7 +191,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>أموالي AtoZ</title>
 <meta name="theme-color" content="#0a1f2e">
-<meta name="app-version" content="2026-12-11.8596">
+<meta name="app-version" content="2026-12-12.8598">
 <script>
 /* 8393: توقيت العمليات — كل id بيتعمل بـ uid() أوله وقت الإنشاء بالـ base36، فنقدر نطلّع وقت أي عملية (حتى القديمة) من غير ما نغيّر بياناتك */
 function entryTs(x){
@@ -252,7 +252,7 @@ function dtx(ts, x){ var d = ''; try{ d = formatDate(ts); }catch(e){} var t = en
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@400;500;700;800&family=Almarai:wght@400;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles-1.css?v=8596">
+<link rel="stylesheet" href="styles-1.css?v=8598">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -449,8 +449,23 @@ function dtx(ts, x){ var d = ''; try{ d = formatDate(ts); }catch(e){} var t = en
 .gd-add button{border:0;cursor:pointer;font:900 calc(16.5px * var(--fs,1)) var(--app-font,'Tajawal'),'Tajawal','Cairo',sans-serif;color:#3b2a00;padding:15px 8px;border-radius:18px;background:linear-gradient(180deg,#ffe58a,#f5b800);box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 6px 0 #8a5a00,0 14px 18px rgba(185,120,0,.3);}
 .gd-add button:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 1px 0 #8a5a00;}
 .gd-add button.active{outline:3px solid #12b27a;outline-offset:2px;}
-.gd-grp{margin:2px 0 6px;}
-.gd-grp summary{cursor:pointer;font-weight:800;font-size:calc(14px * var(--fs,1));padding:8px 4px;color:var(--muted);}
+.gd-grp{margin:14px 0 10px;}
+.gd-grp summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;font:900 calc(16.5px * var(--fs,1)) var(--app-font,'Tajawal'),'Tajawal','Cairo',sans-serif;color:#fff;text-shadow:0 1px 0 rgba(40,12,110,.55);padding:15px 8px;border-radius:18px;background:linear-gradient(180deg,#b79cff,#7a4df0 55%,#5b30cf);box-shadow:0 2px 0 rgba(255,255,255,.5) inset,0 6px 0 #3b1d94,0 14px 18px rgba(86,46,200,.32);}
+.gd-grp summary::-webkit-details-marker{display:none;}
+.gd-grp summary::marker{content:"";}
+.gd-grp summary::after{content:"▾";font-size:1.1em;line-height:1;transition:transform .2s;}
+.gd-grp[open] summary::after{transform:rotate(180deg);}
+.gd-grp summary:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(255,255,255,.5) inset,0 1px 0 #3b1d94;}
+.gd-grp[open] > summary{margin-bottom:10px;}
+.gd-gico{margin:8px 0 4px;}
+.gd-gico-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:calc(13px * var(--fs,1));color:var(--muted);padding:0 4px 6px;}
+.gd-gico-h b{color:var(--text,#222);font-weight:900;}
+.gd-gico-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px;}
+.gd-gico-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:1/1;padding:4px;border-radius:14px;border:2px solid transparent;background:var(--card,#fff);color:var(--text,#222);font:inherit;font-size:calc(11px * var(--fs,1));font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(160,110,10,.35),0 5px 8px rgba(60,38,0,.12);}
+.gd-gico-grid button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(160,110,10,.35);}
+.gd-gico-grid button.on{border-color:#d9930b;background:linear-gradient(160deg,#fff7d1,#ffe28a);color:#4a3200;}
+.gd-gico-grid button span{display:block;width:100%;flex:1;min-height:0;}
+.gd-gico-grid button .gd-gico-auto{display:flex;align-items:center;justify-content:center;font-size:calc(24px * var(--fs,1));flex:1;}
 .gd-form{background:var(--card);border-radius:24px;padding:14px;margin-top:12px;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 7px 0 rgba(0,0,0,.09),0 16px 24px rgba(30,41,59,.12);}
 .gd-form .field label{font-size:calc(13px * var(--fs,1));font-weight:700;color:var(--muted);}
 .gd-form select{width:100%;box-sizing:border-box;font:700 calc(16px * var(--fs,1)) var(--app-font,'Tajawal'),'Tajawal','Cairo',sans-serif;padding:12px 10px;border-radius:14px;border:1.5px solid var(--border,#d6dbe4);background:var(--bg);color:var(--text);}
@@ -487,7 +502,7 @@ function dtx(ts, x){ var d = ''; try{ d = formatDate(ts); }catch(e){} var t = en
 #capGoldOverlay .gd-time{font-size:calc(11.5px * var(--fs,1));opacity:.75;}
 #capGoldOverlay .gl-basis{font-size:calc(12.5px * var(--fs,1));padding:6px 10px;}
 </style>
-<link rel="stylesheet" id="mcCss" href="styles-2.css?v=8596">
+<link rel="stylesheet" id="mcCss" href="styles-2.css?v=8598">
 
 <style id="capHeroCss">
 /* ===== أيقونة رأس المال الكبيرة 3D ===== */
@@ -737,7 +752,7 @@ function dtx(ts, x){ var d = ''; try{ d = formatDate(ts); }catch(e){} var t = en
 .group-body .field input[type=date]{max-width:100%; box-sizing:border-box;}
 
 </style>
-<link rel="stylesheet" id="v8245fix" href="styles-3.css?v=8596">
+<link rel="stylesheet" id="v8245fix" href="styles-3.css?v=8598">
 <style>
 /* 8382: الروبوت بيعرض الإشعارات والتنبيهات جنب راسه */
 .ai-bubbles{position:fixed; left:104px; bottom:84px; z-index:49; display:none; flex-direction:column-reverse; align-items:flex-start; gap:6px; max-width:calc(100vw - 124px); pointer-events:none;}
@@ -1637,13 +1652,10 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
   <div class="modal-box gd">
     <button type="button" class="fs-close" onclick="closeGdPc()" aria-label="رجوع">✕</button>
     <div class="gd-top"><h3>🪙 بطاقات الذهب</h3></div>
-    <div class="gi-sumrow gd-chips" id="cgKaratRow"></div>
-    <div class="gi-sumrow gd-chips" id="cgUseRow"></div>
-
-    <div class="gi-rows" id="cgList"></div>
-
     <div class="gd-add"><button type="button" id="cgUseJewel" onclick="cgUseTap('jewel')">＋ 💍 زينة</button><button type="button" id="cgUseSave" onclick="cgUseTap('save')">＋ 💰 ادخار</button></div>
-    <details class="gd-grp"><summary>📁 مجموعة جديدة</summary><div class="date-row grp-new"><input type="text" id="cgGrpName" placeholder="اسم المجموعة"><button type="button" class="mini-btn" onclick="createCapGroup('gold')">إنشاء</button></div></details>
+    <details class="gd-grp" id="cgGrpNew"><summary>📁 مجموعة جديدة</summary><div class="date-row grp-new"><input type="text" id="cgGrpName" placeholder="اسم المجموعة"><button type="button" class="mini-btn" onclick="createCapGroup('gold')">إنشاء</button></div>
+      <div class="gd-gico"><div class="gd-gico-h"><span>🖼️ أيقونة المجموعة</span><b id="cgGrpIcoName">تلقائي</b></div><div class="gd-gico-grid" id="cgGrpIcoGrid"></div></div>
+    </details>
 
     <div id="cgForm" class="gd-form" style="display:none;">
       <div class="field"><label>اسم القطعة</label><input type="text" id="cgName" placeholder="سبيكة، خاتم، دبلة"></div>
@@ -1662,6 +1674,12 @@ h1 .home-sig{position:absolute;right:8px;top:50%;margin-top:-21px;width:calc(66p
         <button class="btn-save" id="cgSaveBtn" onclick="saveCapGold()">＋ إضافة</button>
       </div>
     </div>
+
+    <div class="gi-sumrow gd-chips" id="cgKaratRow"></div>
+    <div class="gi-sumrow gd-chips" id="cgUseRow"></div>
+
+    <div class="gi-rows" id="cgList"></div>
+
   </div>
 </div>
 
@@ -3447,7 +3465,7 @@ document.addEventListener('DOMContentLoaded', perfRefreshUI);
 
 </div>
 
-<script src="code-1.js?v=8596"></script>
+<script src="code-1.js?v=8598"></script>
 <script>
 // تسجيل خدمة التخزين (Service Worker) عشان التطبيق يشتغل بدون نت ويتثبّت
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
@@ -4503,7 +4521,7 @@ setInterval(function(){ if(pushLs('on') === '1' && !_pushBusy && cloud.user && !
 })();
 </script>
 
-<script src="code-2.js?v=8596"></script>
+<script src="code-2.js?v=8598"></script>
 <script>
 /* طي/فرد قسم الوارد للزكاة (الحالة بتتحفظ) */
 function zpToggleSec(id){
@@ -4910,7 +4928,7 @@ body.kb-open .fab{display:none !important;}
 })();
 </script>
 
-<script src="code-3.js?v=8596"></script>
+<script src="code-3.js?v=8598"></script>
 
 <script>
 /* 8286: مربعات الأيقونات — دوس على أي مربع تظهر كل الأيقونات (مكتبة واحدة من غير تكرار) */
@@ -5478,7 +5496,7 @@ body.priv-blur > *:not(#privShield):not(#privReveal){filter:blur(11px); pointer-
     <button class="ai-ic ai-send" onclick="aiSend()" aria-label="إرسال">➤</button>
   </div>
 </div>
-<script src="code-4.js?v=8596"></script>
+<script src="code-4.js?v=8598"></script>
 <style id="aiEditCss">
 /* 8442: تعديل ومسح رسايل المحادثة */
 #aiMsgs .ai-act{display:flex; gap:6px; flex-wrap:wrap; margin-top:-4px; animation:aiPop .2s ease both;}
@@ -6884,7 +6902,7 @@ body.focus-mode :is(.it-amt,.gp-big,.gp-mini b,.zk-v,[class*="amt"],[class*="tot
 .settings-section.collapsible.sec-collapsed > :not(h4){display:none !important;}
 .settings-section.collapsible:not(.sec-collapsed) > h4{margin-bottom:10px;}
 </style>
-<script src="code-5.js?v=8596"></script>
+<script src="code-5.js?v=8598"></script>
 
 <script>
 /* 8521-A: ملخص «باقي» على عنوان الزكاة وهي مقفولة + لون أخضر لما الباقي يخلص */
@@ -7220,7 +7238,7 @@ body.bn-on #settingsOverlay.bn-page .modal-box, body.bn-on #backupOverlay.bn-pag
   setInterval(check, 250); check();
 })();
 </script>
-<script src="code-6.js?v=8596"></script>
+<script src="code-6.js?v=8598"></script>
 <script>
 /* 8567: البيانات بتتحفظ كمان في قاعدة بيانات الموبايل (IndexedDB) وبترجع لوحدها لو التخزين العادي فشل أو فضي */
 (function(){
