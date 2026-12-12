@@ -584,7 +584,7 @@
 
 /* ٨٥٨٧: وضوح الكتابة في صفحة حساب الزكاة (الوضع الداكن) */
 (function(){
-  var st = document.createElement('style'); st.id = 'clear8592';
+  var st = document.createElement('style'); st.id = 'clear8593';
   var D1 = ':root[data-theme="dark"] ', D2 = ':root:not([data-theme="light"]) ';
   var rules = [
     ['.zkd-note', 'color:#ffe9b0 !important;background:rgba(255,179,0,.22) !important;'],
@@ -599,7 +599,7 @@
   st.textContent = css; document.head.appendChild(st);
 })();
 
-/* 8592: تركيز 👁 — تغبيش أي مبلغ مالي في التطبيق كله (رأس المال، الذهب، الشهريات، المصروفات، الزكاة) */
+/* 8593: تركيز 👁 — تغبيش أي مبلغ مالي في التطبيق كله (رأس المال، الذهب، الشهريات، المصروفات، الزكاة) */
 (function(){
   var DIG = '[0-9\u0660-\u0669\u06F0-\u06F9]';
   var SEP = '[,\u066C]', DEC = '[.\u066B]';
@@ -691,7 +691,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* 8592: الفجوة السعرية — الفرق بين سعر جرام ٢٤ في الصاغة وسعره العالمي محوّلًا بالدولار الرسمي */
+/* 8593: الفجوة السعرية — الفرق بين سعر جرام ٢٤ في الصاغة وسعره العالمي محوّلًا بالدولار الرسمي */
 (function(){
   function nf(n, d){ var o = {minimumFractionDigits: d, maximumFractionDigits: d}; try{ return Number(n).toLocaleString((typeof DIGITS_MODE !== 'undefined' && DIGITS_MODE === 'en') ? 'en-US' : 'ar-EG', o); }catch(e){ return Number(n).toFixed(d); } }
   function calc(){
@@ -721,7 +721,7 @@
     var cx = 180, cy = 185, R = 150, W = 36, A0 = -135, A1 = 135, i, s = '';
     function pt(a, r){ var t = (a - 90) * Math.PI / 180; return [cx + r * Math.cos(t), cy + r * Math.sin(t)]; }
     function arc(a, b, r){ var p = pt(a, r), q = pt(b, r); return 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + ((b - a) > 180 ? 1 : 0) + ' 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
-    s += '<svg class="gap-gauge" viewBox="0 0 360 330" role="img" aria-label="عداد الفجوة السعرية"><defs><linearGradient id="gapGr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a6ff3d"/><stop offset=".5" stop-color="#d9a84f"/><stop offset="1" stop-color="#ff4d4d"/></linearGradient></defs>';
+    s += '<svg class="gap-gauge" viewBox="0 0 360 335" role="img" aria-label="عداد الفجوة السعرية"><defs><linearGradient id="gapGr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a6ff3d"/><stop offset=".5" stop-color="#d9a84f"/><stop offset="1" stop-color="#ff4d4d"/></linearGradient></defs>';
     s += '<path d="' + arc(A0, A1, R - W / 2) + '" fill="none" stroke="url(#gapGr)" stroke-width="' + W + '"/>';
     for(i = -100; i <= 100; i += 20){
       var a = i * 135 / 100, p1 = pt(a, R - W - 4), p2 = pt(a, R - W - 14), pl = pt(a, R - W - 32);
@@ -732,7 +732,7 @@
     var m = pt(0, R + 6);
     s += '<path d="M' + (m[0] - 9).toFixed(1) + ' ' + (m[1] - 14).toFixed(1) + ' L' + (m[0] + 9).toFixed(1) + ' ' + (m[1] - 14).toFixed(1) + ' L' + m[0].toFixed(1) + ' ' + m[1].toFixed(1) + 'Z" fill="#7CFC00"/>';
     s += '<g transform="rotate(' + na.toFixed(1) + ' ' + cx + ' ' + cy + ')"><path d="M' + (cx - 11) + ' ' + cy + ' L' + cx + ' ' + (cy - R + 24) + ' L' + (cx + 11) + ' ' + cy + 'Z" fill="#e8c880"/><circle cx="' + cx + '" cy="' + cy + '" r="17" fill="#e8c880"/></g>';
-    s += '<text x="' + cx + '" y="' + (cy + 98) + '" text-anchor="middle" font-size="44" font-weight="900" fill="' + c + '" style="direction:ltr;fill:' + c + ' !important">' + (v > 0 ? '' : '') + nf(v, 2) + '</text>';
+    s += '<text x="' + cx + '" y="' + (cy + 132) + '" text-anchor="middle" font-size="32" font-weight="900" fill="' + c + '" style="direction:ltr;fill:' + c + ' !important">' + (v > 0 ? '' : '') + nf(v, 2) + '</text>';
     return s + '</svg>';
   }
   function row(l, v){ return '<div class="gap-r"><span>' + l + '</span><b>' + v + '</b></div>'; }
