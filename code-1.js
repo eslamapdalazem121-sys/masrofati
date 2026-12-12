@@ -2118,7 +2118,7 @@ function deleteCapGrp(){
 }
 
 // ---- ألوان المجموعات + فوائد كل مجموعة/بنك (بتتجمع في موعدها كل شهر)
-var GRP_COLORS = ['#7c4ddb','#0ea5a4','#e8595c','#2f9e44','#d6336c','#1971c2','#f08c00','#5f3dc4','#c2255c','#087f5b'];
+var GRP_COLORS = ['#7c4ddb','#0ea5a4','#e8596c','#2f9e44','#d6336c','#1971c2','#f08c00','#5f3dc4','#c2255c','#087f5b'];
 function ensureGrpColors(){
   let ch = false; const gs = capGroups(), used = new Set(gs.map(g=> g.color).filter(Boolean));
   gs.forEach((g, i)=>{ if(!g.color){ g.color = GRP_COLORS.find(c=> !used.has(c)) || GRP_COLORS[i % GRP_COLORS.length]; used.add(g.color); ch = true; } });
@@ -3257,19 +3257,19 @@ function aaDelAsk(accId, e){
   const done = function(ok){ if(ok) aaAfterChange(); else try{ aaRender(); }catch(e2){} };
   if(ref.type === 'dep'){
     aaChoose('🗑 مسح الإيداع (' + am + ')', 'تحب تعمل إيه؟', [
-      {label: '↩️ إلغاء العملية', sub: 'المبلغ يتشال من الحساب والحساب يرجع زي ما كان', bg: '#e8595c', fg: '#fff', fn: function(){ const n0 = (data.moneyDeposits || []).length; depDel(ref.id); done((data.moneyDeposits || []).length < n0); }},
+      {label: '↩️ إلغاء العملية', sub: 'المبلغ يتشال من الحساب والحساب يرجع زي ما كان', bg: '#e8596c', fg: '#fff', fn: function(){ const n0 = (data.moneyDeposits || []).length; depDel(ref.id); done((data.moneyDeposits || []).length < n0); }},
       {label: '🧹 مسح من السجل فقط', sub: 'الإيداع يفضل في الرصيد زي ما هو', fn: function(){ const i = (data.moneyDeposits || []).findIndex(function(r){ return r.id === ref.id; }); if(i >= 0){ data.moneyDeposits.splice(i, 1); done(true); showToast('اتمسح من السجل والرصيد زي ما هو ✅', true); } }},
       {label: 'إلغاء'}]);
   } else if(ref.type === 'xf'){
     aaChoose('🗑 مسح التحويل (' + am + ')', 'تحب تعمل إيه؟', [
-      {label: '↩️ إلغاء العملية', sub: 'المبلغ يرجع لمكانه الأصلي في الحسابين', bg: '#e8595c', fg: '#fff', fn: function(){ const n0 = (data.moneyXfer || []).length; xfDel(ref.id); done((data.moneyXfer || []).length < n0); }},
+      {label: '↩️ إلغاء العملية', sub: 'المبلغ يرجع لمكانه الأصلي في الحسابين', bg: '#e8596c', fg: '#fff', fn: function(){ const n0 = (data.moneyXfer || []).length; xfDel(ref.id); done((data.moneyXfer || []).length < n0); }},
       {label: '🧹 مسح من السجل فقط', sub: 'التحويل يفضل زي ما هو والأرصدة ما تتغيّرش', fn: function(){ const i = (data.moneyXfer || []).findIndex(function(r){ return r.id === ref.id; }); if(i >= 0){ data.moneyXfer.splice(i, 1); done(true); showToast('اتمسح من السجل والأرصدة زي ما هي ✅', true); } }},
       {label: 'إلغاء'}]);
   } else if(ref.type === 'out'){
     openConfirm('مسح الصرف', 'هتتلغي الصرف (' + am + ') والمبلغ يرجع للحساب.', function(){ const n0 = (data.moneyOut || []).length; cmOutDel(ref.id); done((data.moneyOut || []).length < n0); });
   } else if(ref.type === 'int' && aaIntParse(ref.id).k !== 'init'){
     aaChoose('🗑 مسح فايدة (' + am + ')', 'تحب تعمل إيه؟', [
-      {label: '↩️ إلغاء العملية', sub: 'الفايدة تتشال من الحساب ومن الإجمالي وتبقى «لسه منزلتش» — تقدر تنزّلها تاني من النشاط (↩️)', bg: '#e8595c', fg: '#fff', fn: function(){ const ok = aaIntDel(accId, ref.id, 'hold'); if(ok) showToast('اتلغت العملية — الفايدة لسه منزلتش ✅', true); done(ok); }},
+      {label: '↩️ إلغاء العملية', sub: 'الفايدة تتشال من الحساب ومن الإجمالي وتبقى «لسه منزلتش» — تقدر تنزّلها تاني من النشاط (↩️)', bg: '#e8596c', fg: '#fff', fn: function(){ const ok = aaIntDel(accId, ref.id, 'hold'); if(ok) showToast('اتلغت العملية — الفايدة لسه منزلتش ✅', true); done(ok); }},
       {label: '🧹 مسح الفايدة فقط', sub: 'الفايدة تتشال من الحساب وما بتتحسبش في أي مكان (الشهور الجاية بتنزل عادي)', fn: function(){ const ok = aaIntDel(accId, ref.id, 'skip'); if(ok) showToast('اتمسحت الفايدة ✅', true); done(ok); }},
       {label: 'إلغاء'}]);
   } else {

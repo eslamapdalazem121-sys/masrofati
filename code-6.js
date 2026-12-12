@@ -584,7 +584,7 @@
 
 /* ٨٥٨٧: وضوح الكتابة في صفحة حساب الزكاة (الوضع الداكن) */
 (function(){
-  var st = document.createElement('style'); st.id = 'clear8595';
+  var st = document.createElement('style'); st.id = 'clear8596';
   var D1 = ':root[data-theme="dark"] ', D2 = ':root:not([data-theme="light"]) ';
   var rules = [
     ['.zkd-note', 'color:#ffe9b0 !important;background:rgba(255,179,0,.22) !important;'],
@@ -599,7 +599,7 @@
   st.textContent = css; document.head.appendChild(st);
 })();
 
-/* 8595: تركيز 👁 — تغبيش أي مبلغ مالي في التطبيق كله (رأس المال، الذهب، الشهريات، المصروفات، الزكاة) */
+/* 8596: تركيز 👁 — تغبيش أي مبلغ مالي في التطبيق كله (رأس المال، الذهب، الشهريات، المصروفات، الزكاة) */
 (function(){
   var DIG = '[0-9\u0660-\u0669\u06F0-\u06F9]';
   var SEP = '[,\u066C]', DEC = '[.\u066B]';
@@ -691,7 +691,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* 8595: الفجوة السعرية — الفرق بين سعر جرام ٢٤ في الصاغة وسعره العالمي محوّلًا بالدولار الرسمي */
+/* 8596: الفجوة السعرية — الفرق بين سعر جرام ٢٤ في الصاغة وسعره العالمي محوّلًا بالدولار الرسمي */
 (function(){
   function nf(n, d){ var o = {minimumFractionDigits: d, maximumFractionDigits: d}; try{ return Number(n).toLocaleString((typeof DIGITS_MODE !== 'undefined' && DIGITS_MODE === 'en') ? 'en-US' : 'ar-EG', o); }catch(e){ return Number(n).toFixed(d); } }
   function calc(){
@@ -777,7 +777,7 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* 8595: (١) بطاقات الأموال الكحلي: نكتشف لون الخلفية ونخلّي الكتابة فاتحة. (٢) «سجل الإضافة» تحت المربعات الثلاثة (نقدي/بنوك/معاش) */
+/* 8596: (١) بطاقات الأموال الكحلي: نكتشف لون الخلفية ونخلّي الكتابة فاتحة. (٢) «سجل الإضافة» تحت المربعات الثلاثة (نقدي/بنوك/معاش) */
 (function(){
   function lum(c){ var m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c || ''); if(!m) return 1; return (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255; }
   function paint(){
@@ -807,7 +807,7 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* 8595: إجمالي الأموال — نكتشف لون الخلفية الفعلي ونختار كتابة غامقة أو فاتحة */
+/* 8596: إجمالي الأموال — نكتشف لون الخلفية الفعلي ونختار كتابة غامقة أو فاتحة */
 (function(){
   function parse(c){ var m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,\/]+([\d.]+))?/.exec(c || ''); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; }
   function lumOf(c){ return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }
@@ -827,6 +827,45 @@
     ink();
     new MutationObserver(sched).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
     new MutationObserver(sched).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'style', 'class']});
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* 8596: (١) إجمالي الأموال: كتابة واضحة بجانب الأيقونة (نلغي اللون الأبيض الثابت على الخلفية الفاتحة). (٢) المربعات الثلاثة + سجل الإضافة في آخر الصفحة */
+(function(){
+  var st = document.createElement('style'); st.id = 'ink8596';
+  var M = 'html body #capMoneyOverlay #cmChipAll.cm-ink-d';
+  function ink(c){ return 'color:' + c + ' !important;-webkit-text-fill-color:' + c + ' !important;opacity:1 !important;text-shadow:none !important;'; }
+  st.textContent =
+    M + ' .cm-all-body small{' + ink('#4b5563') + 'font-weight:900 !important;}'
+    + M + ' .cm-all-body b, ' + M + ' #cmTotal, ' + M + ' #cmTotal *{' + ink('#111827') + 'font-weight:900 !important;}'
+    + M + ' .cm-zcap :is(span,small,em,bdi,b):not(.cz-ch):not(.up):not(.dn):not(.down):not(.cz-live){' + ink('#4b5563') + '}'
+    + M + ' .cm-zcap .cz-last, ' + M + ' .cm-zcap .cz-last *:not(.cz-ch):not(.up):not(.dn):not(.down){' + ink('#374151') + '}'
+    + M + ' .cm-zcap .up, ' + M + ' .cm-zcap .cz-ch.up, ' + M + ' .cm-zcap .up *{' + ink('#0a7a4f') + '}'
+    + M + ' .cm-zcap .dn, ' + M + ' .cm-zcap .down, ' + M + ' .cm-zcap .cz-ch.dn, ' + M + ' .cm-zcap .dn *, ' + M + ' .cm-zcap .down *{' + ink('#c2255c') + '}'
+    + M + ' .cm-zcap .cz-live{' + ink('#e03131') + '}';
+  document.head.appendChild(st);
+
+  var hits = 0, since = Date.now();
+  function placeBottom(){
+    try{
+      var box = document.getElementById('cmBox'), sq = document.getElementById('cmSubCash'), form = document.getElementById('cmForm'), log = document.getElementById('cmAddLog');
+      if(!box || !sq || !form || !log) return;
+      var dest = sq.parentNode;
+      if(dest.parentNode !== box || form.parentNode !== box || log.parentNode !== box) return;
+      var ok = box.lastElementChild === log && log.previousElementSibling === form && form.previousElementSibling === dest;
+      if(ok) return;
+      var n = Date.now(); if(n - since > 2000){ since = n; hits = 0; } if(++hits > 12) return;
+      box.appendChild(dest); box.appendChild(form); box.appendChild(log);
+    }catch(e){}
+  }
+  function wrap(n){ var o = window[n]; if(typeof o !== 'function' || o.__m96) return; var w = function(){ var r = o.apply(this, arguments); try{ placeBottom(); }catch(e){} return r; }; w.__m96 = 1; window[n] = w; }
+  function init(){
+    ['applyCmOrder', 'renderCmAddLog', 'openCapMoney', 'renderCapMoney', 'setCmSub'].forEach(wrap);
+    placeBottom();
+    var box = document.getElementById('cmBox');
+    if(box) new MutationObserver(function(){ setTimeout(placeBottom, 60); }).observe(box, {childList: true});
+    setInterval(placeBottom, 1500);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
