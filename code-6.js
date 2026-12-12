@@ -584,7 +584,7 @@
 
 /* ٨٥٨٧: وضوح الكتابة في صفحة حساب الزكاة (الوضع الداكن) */
 (function(){
-  var st = document.createElement('style'); st.id = 'clear8593';
+  var st = document.createElement('style'); st.id = 'clear8595';
   var D1 = ':root[data-theme="dark"] ', D2 = ':root:not([data-theme="light"]) ';
   var rules = [
     ['.zkd-note', 'color:#ffe9b0 !important;background:rgba(255,179,0,.22) !important;'],
@@ -599,7 +599,7 @@
   st.textContent = css; document.head.appendChild(st);
 })();
 
-/* 8593: تركيز 👁 — تغبيش أي مبلغ مالي في التطبيق كله (رأس المال، الذهب، الشهريات، المصروفات، الزكاة) */
+/* 8595: تركيز 👁 — تغبيش أي مبلغ مالي في التطبيق كله (رأس المال، الذهب، الشهريات، المصروفات، الزكاة) */
 (function(){
   var DIG = '[0-9\u0660-\u0669\u06F0-\u06F9]';
   var SEP = '[,\u066C]', DEC = '[.\u066B]';
@@ -691,7 +691,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* 8593: الفجوة السعرية — الفرق بين سعر جرام ٢٤ في الصاغة وسعره العالمي محوّلًا بالدولار الرسمي */
+/* 8595: الفجوة السعرية — الفرق بين سعر جرام ٢٤ في الصاغة وسعره العالمي محوّلًا بالدولار الرسمي */
 (function(){
   function nf(n, d){ var o = {minimumFractionDigits: d, maximumFractionDigits: d}; try{ return Number(n).toLocaleString((typeof DIGITS_MODE !== 'undefined' && DIGITS_MODE === 'en') ? 'en-US' : 'ar-EG', o); }catch(e){ return Number(n).toFixed(d); } }
   function calc(){
@@ -774,5 +774,59 @@
   }
   function wrap(n){ var o = window[n]; if(typeof o !== 'function' || o.__gap) return; var w = function(){ var r = o.apply(this, arguments); try{ render(); }catch(e){} return r; }; w.__gap = 1; window[n] = w; }
   function init(){ build(); wrap('glInfoPanel'); wrap('glRefreshUI'); wrap('openGdPr'); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* 8595: (١) بطاقات الأموال الكحلي: نكتشف لون الخلفية ونخلّي الكتابة فاتحة. (٢) «سجل الإضافة» تحت المربعات الثلاثة (نقدي/بنوك/معاش) */
+(function(){
+  function lum(c){ var m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c || ''); if(!m) return 1; return (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255; }
+  function paint(){
+    try{
+      document.querySelectorAll('.gi-row.mc').forEach(function(el){
+        var bg = getComputedStyle(el).backgroundColor, dark = lum(bg) < 0.42;
+        if(dark !== el.classList.contains('mc-dk')) el.classList.toggle('mc-dk', dark);
+      });
+    }catch(e){}
+  }
+  function placeLog(){
+    try{
+      var box = document.getElementById('cmAddLog'), form = document.getElementById('cmForm'), sq = document.getElementById('cmSubCash');
+      var anchor = form || (sq && sq.parentNode); if(!box || !anchor || !anchor.parentNode) return;
+      if(anchor.nextSibling !== box) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }catch(e){}
+  }
+  function wrap(n, f){ var o = window[n]; if(typeof o !== 'function' || o.__m94) return; var w = function(){ var r = o.apply(this, arguments); try{ f(); }catch(e){} return r; }; w.__m94 = 1; window[n] = w; }
+  var tm = null;
+  function sched(){ clearTimeout(tm); tm = setTimeout(function(){ paint(); placeLog(); }, 120); }
+  function init(){
+    wrap('applyCmOrder', placeLog); wrap('renderCmAddLog', placeLog);
+    paint(); placeLog();
+    new MutationObserver(sched).observe(document.body, {childList: true, subtree: true});
+    new MutationObserver(sched).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'style', 'class']});
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* 8595: إجمالي الأموال — نكتشف لون الخلفية الفعلي ونختار كتابة غامقة أو فاتحة */
+(function(){
+  function parse(c){ var m = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,\/]+([\d.]+))?/.exec(c || ''); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; }
+  function lumOf(c){ return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }
+  function ink(){
+    try{
+      var chip = document.getElementById('cmChipAll'); if(!chip) return;
+      var el = chip, c = null;
+      while(el && el.nodeType === 1){ var p = parse(getComputedStyle(el).backgroundColor); if(p && p[3] > 0.5){ c = p; break; } el = el.parentElement; }
+      if(!c) c = parse(getComputedStyle(document.body).backgroundColor) || [255, 255, 255, 1];
+      var dark = lumOf(c) < 0.45, want = dark ? 'cm-ink-l' : 'cm-ink-d', other = dark ? 'cm-ink-d' : 'cm-ink-l';
+      if(!chip.classList.contains(want)) chip.classList.add(want);
+      if(chip.classList.contains(other)) chip.classList.remove(other);
+    }catch(e){}
+  }
+  var tm = null; function sched(){ clearTimeout(tm); tm = setTimeout(ink, 150); }
+  function init(){
+    ink();
+    new MutationObserver(sched).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
+    new MutationObserver(sched).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'style', 'class']});
+  }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

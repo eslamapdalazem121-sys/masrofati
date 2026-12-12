@@ -360,3 +360,24 @@ body.focus-mode input[inputmode="decimal"],
 body.focus-mode input[inputmode="numeric"]{filter:blur(8px) !important; -webkit-filter:blur(8px) !important; transition:filter .2s;}
 body.focus-mode #bnav, body.focus-mode #bnav *{filter:none !important;}
 body.focus-mode .fm-n{user-select:none; -webkit-user-select:none;}
+
+/* 8594: بطاقات الأموال الكحلي — كتابة فاتحة واضحة (الاسم، التاريخ، النسبة) */
+.gi-row.mc.mc-dk :is(small,span,div,em,b,i){color:#e9eefb;}
+.gi-row.mc.mc-dk .mc-name{color:#f4f7ff;}
+.gi-row.mc.mc-dk .mc-c :is(small,b,span,div){color:var(--text);}
+.gi-row.mc.mc-dk .mc-bal :is(small,b,span,div){color:var(--mcbt);}
+.gi-row.mc.mc-dk .mc-pill :is(small,b,span,div,em){color:inherit;}
+.gi-row.mc.mc-dk button :is(small,b,span,div,i){color:#1b2330;}
+.gi-row.mc.mc-dk .mc-sl small{color:#c3cde6;font-weight:800;}
+.gi-row.mc.mc-dk .mc-share .mc-sl b{color:#5ee0a8;font-weight:900;font-size:1.05em;opacity:1;}
+.gi-row.mc.mc-dk .mc-bar{background:rgba(255,255,255,.16);}
+
+/* 8595: إجمالي الأموال — كتابة واضحة حسب لون الخلفية الفعلي */
+#capMoneyOverlay #cmChipAll.cm-ink-d .cm-all-body small{color:#4b5563 !important;opacity:1 !important;}
+#capMoneyOverlay #cmChipAll.cm-ink-d .cm-all-body b,#capMoneyOverlay #cmChipAll.cm-ink-d #cmTotal{color:#111827 !important;text-shadow:none !important;opacity:1 !important;}
+#capMoneyOverlay #cmChipAll.cm-ink-d .cm-zig text{fill:#4b5563 !important;opacity:1 !important;}
+#capMoneyOverlay #cmChipAll.cm-ink-d .cm-zcap,#capMoneyOverlay #cmChipAll.cm-ink-d .cz-mut,#capMoneyOverlay #cmChipAll.cm-ink-d .cz-last{color:#374151 !important;opacity:1 !important;}
+#capMoneyOverlay #cmChipAll.cm-ink-l .cm-all-body small{color:#c3cde6 !important;opacity:1 !important;}
+#capMoneyOverlay #cmChipAll.cm-ink-l .cm-all-body b,#capMoneyOverlay #cmChipAll.cm-ink-l #cmTotal{color:#ffffff !important;text-shadow:none !important;opacity:1 !important;}
+#capMoneyOverlay #cmChipAll.cm-ink-l .cm-zig text{fill:#c3cde6 !important;opacity:1 !important;}
+#capMoneyOverlay #cmChipAll.cm-ink-l .cm-zcap,#capMoneyOverlay #cmChipAll.cm-ink-l .cz-mut,#capMoneyOverlay #cmChipAll.cm-ink-l .cz-last{color:#d5def2 !important;opacity:1 !important;}
