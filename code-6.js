@@ -584,7 +584,7 @@
 
 /* ٨٥٨٧: وضوح الكتابة في صفحة حساب الزكاة (الوضع الداكن) */
 (function(){
-  var st = document.createElement('style'); st.id = 'clear8588';
+  var st = document.createElement('style'); st.id = 'clear8590';
   var D1 = ':root[data-theme="dark"] ', D2 = ':root:not([data-theme="light"]) ';
   var rules = [
     ['.zkd-note', 'color:#ffe9b0 !important;background:rgba(255,179,0,.22) !important;'],
@@ -597,4 +597,96 @@
   rules.forEach(function(r){ css += D2 + '#zkcOverlay ' + r[0] + '{' + r[1] + '}'; });
   css += '}';
   st.textContent = css; document.head.appendChild(st);
+})();
+
+/* 8590: تركيز 👁 — تغبيش أي مبلغ مالي في التطبيق كله (رأس المال، الذهب، الشهريات، المصروفات، الزكاة) */
+(function(){
+  var DIG = '[0-9\u0660-\u0669\u06F0-\u06F9]';
+  var SEP = '[,\u066C]', DEC = '[.\u066B]';
+  var reThou = new RegExp(DIG + '{1,3}(?:' + SEP + DIG + '{3})+(?:' + DEC + DIG + '+)?');
+  var reDec  = new RegExp('(?:^|[^0-9\u0660-\u0669\u06F0-\u06F9:/])' + DIG + '+' + DEC + DIG + '{1,3}(?![0-9\u0660-\u0669:/])');
+  var reUnit = new RegExp('(?:' + DIG + '\\s*(?:\u062C\u0646\u064A\u0647|\u062C\\.?\u0645|\u062C\u0645|\u062C|\u062F\u0648\u0644\u0627\u0631|EGP|USD|LE|\\$)(?![\u0621-\u064A])|[$\u00A3\u20AC]\\s*' + DIG + ')', 'i');
+  var rePlain = new RegExp('^[\\s+\\-\u2212\u2013\u2014]*[$]?\\s*' + DIG + '+\\s*$');
+  var reTime = /[0-9\u0660-\u0669]\s*:\s*[0-9\u0660-\u0669]/;
+  var reClsMoney = /(amt|amount|total|bal|price|money|cash|zk-v|gp-big|gp-mini|cost|spend|income|profit|gain|worth|value|sum|net|due|debt|sal|wage)/i;
+  var reClsNot = /(day|date|time|clock|year|cal|count|badge|pct|percent|num-badge|ver|step|page|idx|rank)/i;
+  var SKIP = {SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,SELECT:1,OPTION:1,NOSCRIPT:1};
+  var obs = null, timer = null, queue = [];
+
+  function clsOf(el){ var c = el && el.getAttribute && el.getAttribute('class'); return c || ''; }
+  function ancestorMoneyClass(el){
+    for (var i = 0; el && i < 4 && el !== document.body; i++, el = el.parentElement){
+      var c = clsOf(el); if (!c) continue;
+      if (reClsNot.test(c)) return false;
+      if (reClsMoney.test(c)) return true;
+    }
+    return false;
+  }
+  function isYear(s){ return /^\s*(19|20)\d\d\s*$/.test(s.replace(/[\u0660-\u0669]/g, function(d){ return d.charCodeAt(0) - 0x660; })); }
+
+  function handle(tn){
+    var p = tn.parentNode; if (!p || p.nodeType !== 1) return;
+    if (SKIP[p.tagName] || p.closest('#bnav,#privShield,#privReveal,.fm-n')) return;
+    var s = tn.nodeValue; if (!s || !/[0-9\u0660-\u0669\u06F0-\u06F9]/.test(s)) return;
+    if (reTime.test(s)) { /* ساعة: نكمّل بس لو فيه مبلغ واضح */ if (!reThou.test(s) && !reUnit.test(s)) return; }
+    var money = reThou.test(s) || reDec.test(s) || reUnit.test(s);
+    if (!money && rePlain.test(s) && !isYear(s) && ancestorMoneyClass(p)) money = true;
+    if (!money) return;
+    var t = s.trim();
+    var onlyChild = p.childNodes.length === 1;
+    var pure = rePlain.test(s) || new RegExp('^[\\s+\\-\u2212\u2013\u2014]*[$]?\\s*' + DIG + '[0-9\u0660-\u0669\u06F0-\u06F9,\u066C.\u066B]*\\s*(?:\u062C\u0646\u064A\u0647|\u062C\\.?\u0645|\u062C\u0645|\u062C|\u062F\u0648\u0644\u0627\u0631|EGP|USD|LE|\\$)?\\s*$', 'i').test(s);
+    if (onlyChild && (pure || t.length <= 18)) { p.classList.add('fm-n'); return; }
+    // نص مخلوط: نغلّف الرقم بس
+    var re = new RegExp('[+\\-\u2212]?\\s*[$]?\\s*' + DIG + '[0-9\u0660-\u0669\u06F0-\u06F9,\u066C.\u066B]*(?:\\s*(?:\u062C\u0646\u064A\u0647|\u062C\\.?\u0645|\u062C\u0645|\u062F\u0648\u0644\u0627\u0631|EGP|USD))?', 'g');
+    var m, last = 0, frag = document.createDocumentFragment(), any = false;
+    while ((m = re.exec(s))){
+      var tok = m[0];
+      var ok = reThou.test(tok) || reDec.test(' ' + tok) || reUnit.test(tok) || /^[\s+\-\u2212]*[$]/.test(tok);
+      if (!ok || reTime.test(s.substr(m.index, tok.length + 3))) continue;
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var sp = document.createElement('span'); sp.className = 'fm-n'; sp.textContent = tok; frag.appendChild(sp);
+      last = m.index + tok.length; any = true;
+    }
+    if (!any) return;
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    p.replaceChild(frag, tn);
+  }
+  function scan(root){
+    if (!root) return;
+    if (root.nodeType === 3){ handle(root); return; }
+    if (root.nodeType !== 1 || SKIP[root.tagName]) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    for (var i = 0; i < list.length; i++) handle(list[i]);
+  }
+  function flush(){
+    timer = null; var q = queue; queue = [];
+    if (obs) obs.disconnect();
+    try { for (var i = 0; i < q.length; i++) if (q[i].isConnected) scan(q[i]); } catch(e){}
+    if (obs && document.body.classList.contains('focus-mode')) obs.observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+  function startObs(){
+    if (obs) return;
+    obs = new MutationObserver(function(recs){
+      for (var i = 0; i < recs.length; i++){
+        var r = recs[i];
+        if (r.type === 'characterData'){ if (r.target.parentNode && !r.target.parentNode.closest('.fm-n')) queue.push(r.target); }
+        else for (var j = 0; j < r.addedNodes.length; j++) queue.push(r.addedNodes[j]);
+      }
+      if (queue.length && !timer) timer = setTimeout(flush, 120);
+    });
+    obs.observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+  function stopObs(){ if (obs){ obs.disconnect(); obs = null; } queue = []; if (timer){ clearTimeout(timer); timer = null; } }
+  function sync(){
+    if (document.body.classList.contains('focus-mode')){
+      scan(document.body); startObs();
+    } else stopObs();
+  }
+  function init(){
+    sync();
+    new MutationObserver(function(){ var on = document.body.classList.contains('focus-mode'); if (on !== !!obs) sync(); })
+      .observe(document.body, {attributes:true, attributeFilter:['class']});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

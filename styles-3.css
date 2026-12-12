@@ -332,3 +332,31 @@ svg.zig-live .cm-zl{animation:none !important; stroke-dasharray:none !important;
 /* ===== SPEND PAGE: DEST ROW BACK TO BOXES START ===== */
 #cmOutOverlay #cmoDest{display:flex; gap:8px; margin:8px 2px 16px !important; justify-content:flex-start; align-items:stretch;}
 /* ===== SPEND PAGE: DEST ROW BACK TO BOXES END ===== */
+/* 8589: صفحة أرباح الذهب السنوية — كتابة واضحة على الكحلي في الوضع الداكن */
+:root[data-theme="dark"] .gy-y{background:rgba(255,196,60,.22) !important; color:#ffe39a !important; box-shadow:0 3px 0 rgba(0,0,0,.35) !important;}
+:root[data-theme="dark"] .gy-y.on{background:linear-gradient(180deg,#ffd44d,#f5a600) !important; color:#3d2a00 !important;}
+:root[data-theme="dark"] .gy-demo{background:rgba(155,130,255,.28) !important; color:#e4dcff !important; box-shadow:0 3px 0 rgba(0,0,0,.35) !important;}
+:root[data-theme="dark"] .gy-demo.on{background:linear-gradient(180deg,#9b82ff,#6a4be8) !important; color:#fff !important;}
+:root[data-theme="dark"] .gy-mode{background:rgba(43,216,159,.2) !important; color:#a8f5d6 !important; box-shadow:0 3px 0 rgba(0,0,0,.35) !important;}
+:root[data-theme="dark"] .gy-mode.on{background:linear-gradient(180deg,#2bd89f,#12a56f) !important; color:#fff !important;}
+:root[data-theme="dark"] .gy-period{background:rgba(255,196,60,.16) !important; color:#ffe9b0 !important;}
+:root[data-theme="dark"] .gy-period small,:root[data-theme="dark"] .gy-period b{color:#ffe9b0 !important; opacity:1 !important;}
+@media (prefers-color-scheme: dark){
+/* 8589: صفحة أرباح الذهب السنوية — كتابة واضحة على الكحلي في الوضع الداكن */
+:root:not([data-theme="light"]) .gy-y{background:rgba(255,196,60,.22) !important; color:#ffe39a !important; box-shadow:0 3px 0 rgba(0,0,0,.35) !important;}
+:root:not([data-theme="light"]) .gy-y.on{background:linear-gradient(180deg,#ffd44d,#f5a600) !important; color:#3d2a00 !important;}
+:root:not([data-theme="light"]) .gy-demo{background:rgba(155,130,255,.28) !important; color:#e4dcff !important; box-shadow:0 3px 0 rgba(0,0,0,.35) !important;}
+:root:not([data-theme="light"]) .gy-demo.on{background:linear-gradient(180deg,#9b82ff,#6a4be8) !important; color:#fff !important;}
+:root:not([data-theme="light"]) .gy-mode{background:rgba(43,216,159,.2) !important; color:#a8f5d6 !important; box-shadow:0 3px 0 rgba(0,0,0,.35) !important;}
+:root:not([data-theme="light"]) .gy-mode.on{background:linear-gradient(180deg,#2bd89f,#12a56f) !important; color:#fff !important;}
+:root:not([data-theme="light"]) .gy-period{background:rgba(255,196,60,.16) !important; color:#ffe9b0 !important;}
+:root:not([data-theme="light"]) .gy-period small,:root:not([data-theme="light"]) .gy-period b{color:#ffe9b0 !important; opacity:1 !important;}
+}
+
+/* 8590: تركيز — تغبيش أي مبلغ في التطبيق كله */
+body.focus-mode .fm-n,
+body.focus-mode input[type="number"],
+body.focus-mode input[inputmode="decimal"],
+body.focus-mode input[inputmode="numeric"]{filter:blur(8px) !important; -webkit-filter:blur(8px) !important; transition:filter .2s;}
+body.focus-mode #bnav, body.focus-mode #bnav *{filter:none !important;}
+body.focus-mode .fm-n{user-select:none; -webkit-user-select:none;}
