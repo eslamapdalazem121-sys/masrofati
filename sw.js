@@ -1,5 +1,5 @@
 /* Service Worker — أموالي AtoZ (العمل بدون إنترنت) */
-const VERSION = '2026-12-12.8602';
+const VERSION = '2026-12-17.8603';
 // كاش مستقل لكل نسخة/مجلد (مش بيمسح كاش النسخ التانية)
 const SCOPE_ID = ((self.registration && self.registration.scope) || self.location.href).replace(/[^a-z0-9]+/gi, '-');
 const CACHE_PREFIX = 'amwali-' + SCOPE_ID + '-';
@@ -7,15 +7,15 @@ const CACHE = CACHE_PREFIX + VERSION;
 const SHELL = [
   './',
   'index.html',
-  'styles-1.css?v=8602',
-  'styles-2.css?v=8602',
-  'styles-3.css?v=8602',
-  'code-1.js?v=8602',
-  'code-2.js?v=8602',
-  'code-3.js?v=8602',
-  'code-4.js?v=8602',
-  'code-5.js?v=8602',
-  'code-6.js?v=8602',
+  'styles-1.css?v=8603',
+  'styles-2.css?v=8603',
+  'styles-3.css?v=8603',
+  'code-1.js?v=8603',
+  'code-2.js?v=8603',
+  'code-3.js?v=8603',
+  'code-4.js?v=8603',
+  'code-5.js?v=8603',
+  'code-6.js?v=8603',
   'manifest.webmanifest',
   'favicon-48.png',
   'icon-192.png',
@@ -108,7 +108,7 @@ async function staleWhileRevalidate(request, exact) {
   return waited || new Response('', { status: 504 });
 }
 
-/* 8602: استقبال ملفات المشاركة (Web Share Target) للخزنة */
+/* 8603: استقبال ملفات المشاركة (Web Share Target) للخزنة */
 async function handleShare(req) {
   try {
     const fd = await req.formData();
