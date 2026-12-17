@@ -381,3 +381,13 @@ body.focus-mode .fm-n{user-select:none; -webkit-user-select:none;}
 #capMoneyOverlay #cmChipAll.cm-ink-l .cm-all-body b,#capMoneyOverlay #cmChipAll.cm-ink-l #cmTotal{color:#ffffff !important;text-shadow:none !important;opacity:1 !important;}
 #capMoneyOverlay #cmChipAll.cm-ink-l .cm-zig text{fill:#c3cde6 !important;opacity:1 !important;}
 #capMoneyOverlay #cmChipAll.cm-ink-l .cm-zcap,#capMoneyOverlay #cmChipAll.cm-ink-l .cz-mut,#capMoneyOverlay #cmChipAll.cm-ink-l .cz-last{color:#d5def2 !important;opacity:1 !important;}
+
+/* 8601: الأسود بقى كحلي + تمييز بين المجموعات والمصروفات */
+:root[data-theme="dark"] .item-row:not(.excluded),
+:root:not([data-theme="light"]) .item-row:not(.excluded){background:#10264f; border-inline-start:5px solid #4aa3ff;}
+:root[data-theme="dark"] .item-row:not(.excluded):nth-child(4n+2){background:#143060; border-inline-start-color:#2ecc9a;}
+:root[data-theme="dark"] .item-row:not(.excluded):nth-child(4n+3){background:#0d2a45; border-inline-start-color:#f5b942;}
+:root[data-theme="dark"] .item-row:not(.excluded):nth-child(4n+4){background:#1a2c5e; border-inline-start-color:#c77dff;}
+:root[data-theme="dark"] .group:not(.nested){border:2px solid #6fa0ff;}
+:root[data-theme="dark"] .group.nested{background:#0a1d40; border:2px dashed #5b86d6;}
+:root[data-theme="dark"] .group-head{background:#2a52a0;}

@@ -26,6 +26,10 @@ function showRK(t,next){var b=$('vaultBody');b.textContent='';var c=el('div','vl
  el('div','vl-rk',t,c);var r=el('div','vl-row',null,c);r.style.justifyContent='center';
  el('button','vl-btn','📋 نسخ',r).onclick=function(){navigator.clipboard.writeText(t).then(function(){toast('اتنسخ')},function(){})};
  el('button','vl-btn','⬇️ حفظ كملف',r).onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['مفتاح استعادة خزنتي\n'+t+'\n'],{type:'text/plain'}));a.download='vault-recovery-key.txt';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)};
+ var r2=el('div','vl-row',null,c);r2.style.justifyContent='center';
+ el('button','vl-btn','📧 ابعته لإيميلي',r2).onclick=function(){var e=prompt('اكتب إيميلك:');if(e)location.href='mailto:'+encodeURIComponent(e.trim())+'?subject='+encodeURIComponent('مفتاح استعادة خزنتي')+'&body='+encodeURIComponent(t)};
+ el('button','vl-btn','📱 ابعته SMS/واتساب',r2).onclick=function(){var n=prompt('اكتب رقم تليفونك (اتركه فاضي للاختيار):')||'';location.href='sms:'+n.trim()+'?&body='+encodeURIComponent('مفتاح استعادة خزنتي: '+t)};
+ el('p','vl-n','⚠️ الرسالة بتتبعت من تطبيق الإيميل/الرسائل عندك. احذفها بعد ما تحفظ المفتاح في مكان آمن.',c);
  var l=el('label','vl-n',null,c),ck=el('input',null,null,l);ck.type='checkbox';l.appendChild(document.createTextNode(' حفظت مفتاح الاستعادة في مكان آمن'));
  var m=el('div','vl-e',null,c),g=el('button','vl-btn vl-pri','متابعة',c);g.onclick=function(){if(!ck.checked){m.textContent='لازم تأكّد إنك حفظته';return}next()}}
 function recover(rec){var b=$('vaultBody');b.textContent='';var c=el('div','vl-c',null,b);el('div','vl-big','🆘',c);el('h3',null,'استعادة الخزنة',c);
