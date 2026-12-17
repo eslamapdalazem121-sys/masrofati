@@ -543,10 +543,11 @@
   var st = document.createElement('style'); st.id = 'clear8585';
   var G = 'html body #groupsList ', H = G + '.group-head ', D = 'html body #dailyReportGrid .day-card';
   st.textContent =
-    G + '.group-head{background:#3566b8 !important;background-image:none !important;opacity:1 !important;filter:none !important;}'
-    + G + '.item-row{background:#244d94 !important;background-image:none !important;opacity:1 !important;filter:none !important;border-inline-start:6px solid #7fc0ff !important;}'
-    + G + '.item-row:nth-of-type(even){background:#2a5aa6 !important;border-inline-start-color:#5be3b0 !important;}'
-    + G + '.item-row::before, ' + G + '.item-row::after{display:none !important;}'
+    G + '.group-head{background:#071a52 !important;background-image:none !important;opacity:1 !important;filter:none !important;}'
+    + G + '.group.nested .group-head{background:#1d4ed8 !important;background-image:none !important;}'
+    + G + '.item-row{background:#0b5f73 !important;background-image:none !important;opacity:1 !important;filter:none !important;border:0 !important;box-shadow:none !important;}'
+    + G + '.group, ' + G + '.group.nested{box-shadow:none !important;}'
+    + G + '.group::before, ' + G + '.group.nested::before, ' + G + '.item-row::before, ' + G + '.item-row::after{display:none !important;}'
     + H + '.gname, ' + H + '.gname .txt, ' + G + '.item-row .it-name{color:#fff !important;-webkit-text-fill-color:#fff !important;font-weight:900 !important;opacity:1 !important;text-shadow:none !important;}'
     + H + '.gdate, ' + H + '.gdate *, ' + G + '.item-row .item-date, ' + G + '.item-row .item-date *{color:#ffe08a !important;-webkit-text-fill-color:#ffe08a !important;font-weight:800 !important;font-size:calc(13.5px * var(--fs,1)) !important;opacity:1 !important;text-shadow:none !important;}'
     + H + '.gtotal, ' + G + '.item-row .it-amt{background:#fff !important;color:#06294d !important;-webkit-text-fill-color:#06294d !important;font-weight:900 !important;font-size:calc(19px * var(--fs,1)) !important;opacity:1 !important;text-shadow:none !important;border-radius:12px;padding:4px 12px;}'
@@ -599,7 +600,7 @@
     + G + ' > b .gt{' + ink('#1f1500') + 'background:none !important;}'
     + M + ' ~ *, html body #capMoneyOverlay #cmChipAll [class^=cz-]:not(.cz-last){opacity:1 !important;}'
     + M + ' [class*=cz-] small, ' + M + ' [class*=cz-] span:not(.cz-last):not(.up):not(.down), ' + M + ' [class*=cz-] em{color:#cbd5e1 !important;-webkit-text-fill-color:#cbd5e1 !important;opacity:1 !important;}'
-    + C + '{background:#244d94 !important;}'
+    + C + '{background:#0b5f73 !important;}'
     + C + ' .pc-name, ' + C + ' .it-name, ' + C + ' .gi-name{' + ink('#ffffff') + 'font-weight:900 !important;}'
     + C + ' .pc-tags, ' + C + ' .pc-date, ' + C + ' .pc-date *{' + ink('#ffe08a') + 'font-weight:800 !important;}'
     + C + ' .pc-val{' + ink('#ffffff') + 'font-weight:900 !important;}';
