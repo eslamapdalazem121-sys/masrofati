@@ -1,5 +1,5 @@
 /* Service Worker — أموالي AtoZ (العمل بدون إنترنت) */
-const VERSION = '2026-12-12.8598';
+const VERSION = '2026-12-12.8600';
 // كاش مستقل لكل نسخة/مجلد (مش بيمسح كاش النسخ التانية)
 const SCOPE_ID = ((self.registration && self.registration.scope) || self.location.href).replace(/[^a-z0-9]+/gi, '-');
 const CACHE_PREFIX = 'amwali-' + SCOPE_ID + '-';
@@ -7,15 +7,15 @@ const CACHE = CACHE_PREFIX + VERSION;
 const SHELL = [
   './',
   'index.html',
-  'styles-1.css?v=8598',
-  'styles-2.css?v=8598',
-  'styles-3.css?v=8598',
-  'code-1.js?v=8598',
-  'code-2.js?v=8598',
-  'code-3.js?v=8598',
-  'code-4.js?v=8598',
-  'code-5.js?v=8598',
-  'code-6.js?v=8598',
+  'styles-1.css?v=8600',
+  'styles-2.css?v=8600',
+  'styles-3.css?v=8600',
+  'code-1.js?v=8600',
+  'code-2.js?v=8600',
+  'code-3.js?v=8600',
+  'code-4.js?v=8600',
+  'code-5.js?v=8600',
+  'code-6.js?v=8600',
   'manifest.webmanifest',
   'favicon-48.png',
   'icon-192.png',
@@ -108,8 +108,23 @@ async function staleWhileRevalidate(request, exact) {
   return waited || new Response('', { status: 504 });
 }
 
+/* 8600: استقبال ملفات المشاركة (Web Share Target) للخزنة */
+async function handleShare(req) {
+  try {
+    const fd = await req.formData();
+    const cache = await caches.open('am-share');
+    for (const k of await cache.keys()) await cache.delete(k);
+    let n = 0;
+    for (const f of fd.getAll('files')) {
+      if (!f || typeof f === 'string') continue;
+      await cache.put('/share/' + (n++), new Response(f, { headers: { 'content-type': f.type || 'application/octet-stream', 'x-name': encodeURIComponent(f.name || ('ملف' + n)) } }));
+    }
+  } catch (e) {}
+  return Response.redirect('./?vshare=1', 303);
+}
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.method === 'POST' && new URL(req.url).searchParams.has('vshare')) { event.respondWith(handleShare(req)); return; }
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {

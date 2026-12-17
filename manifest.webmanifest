@@ -57,5 +57,27 @@
         }
       ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./?vshare=1",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "image/*",
+            "video/*",
+            "application/pdf",
+            "text/plain",
+            ".pdf",
+            ".txt"
+          ]
+        }
+      ]
+    }
+  }
 }
