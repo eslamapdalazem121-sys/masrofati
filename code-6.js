@@ -895,3 +895,57 @@
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* 8607: مربع «ذهبي» بتصميم: إجمالي القيمة والشراء + المكسب + المؤشر + الادخار/الزينة */
+(function(){
+  var hero = document.querySelector('.gd-hero'); if(!hero || !document.getElementById('glZig')) return;
+  function box(k, name){ return '<div class="gx-box"><h4>' + name + '</h4><small>القيمة الحالية</small><p><b id="gx' + k + 'Now">0</b> <i>جنيه</i></p><hr><small>سعر الشراء</small><p class="gx-b"><b id="gx' + k + 'Buy">0</b> <i>جنيه</i></p></div>'; }
+  var w = document.createElement('div'); w.id = 'gx';
+  w.innerHTML = '<div class="gx-top"><div><small>إجمالي قيمة ممتلكاتك</small><p class="gx-main"><b id="gxNow">0</b> <i>جنيه</i></p></div>'
+    + '<div><small>إجمالي سعر الشراء</small><p><b id="gxBuy">0</b> <i>جنيه</i></p></div></div><div id="gxPill"></div>';
+  var low = document.createElement('div'); low.id = 'gxLow';
+  low.innerHTML = '<div class="gx-two">' + box('S', 'الادخار') + box('J', 'الزينة') + '</div><div id="gxGrams"></div>';
+  /* المؤشر يفضل زي ما هو في مكانه؛ العناصر القديمة تتخفّى بس */
+  hero.insertBefore(w, hero.firstChild);
+  hero.appendChild(low);
+  hero.classList.add('gx-on');
+  var H = 'html body .gd-hero.gx-on', st = document.createElement('style'); st.id = 'gx8607';
+  st.textContent =
+    H + '{background:linear-gradient(160deg,#f2d396,#e6c381 55%,#d8b36e) !important;padding:16px 12px 12px;}'
+    + H + ' > small, ' + H + ' > #cgTotal, ' + H + ' > .gd-mini{display:none !important;}'
+    + H + ' :is(#gx,#gxLow) :is(small,p,b,i,h4,div,span){color:#111 !important;-webkit-text-fill-color:#111 !important;text-shadow:none !important;font-style:normal;margin:0;}'
+    + H + ' :is(#gx,#gxLow) small{display:block;font-size:calc(13px * var(--fs,1));font-weight:700 !important;}'
+    + H + ' :is(#gx,#gxLow) i{font-size:calc(12px * var(--fs,1));font-weight:700;}'
+    + H + ' :is(#gx,#gxLow) b{font-weight:900;font-size:calc(20px * var(--fs,1));}'
+    + H + ' .gx-top{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:end;gap:8px;}'
+    + H + ' #gx .gx-main b{font-size:calc(27px * var(--fs,1));}'
+    + H + ' #gx #gxPill{display:table;margin:10px 0 6px auto;margin-inline:0 auto;background:#111;border-radius:99px;padding:6px 16px;font-weight:900;font-size:calc(15px * var(--fs,1));}'
+    + H + ' #gx #gxPill, ' + H + ' #gx #gxPill *{color:#63eaa8 !important;-webkit-text-fill-color:#63eaa8 !important;}'
+    + H + ' #gx #gxPill.neg, ' + H + ' #gx #gxPill.neg *{color:#ff8b95 !important;-webkit-text-fill-color:#ff8b95 !important;}'
+    + H + ' .gx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}'
+    + H + ' .gx-box{background:rgba(120,85,20,.13);border:1px solid rgba(120,85,20,.14);border-radius:14px;padding:10px;min-width:0;}'
+    + H + ' #gxLow .gx-box h4{font-size:calc(17px * var(--fs,1));font-weight:900;margin-bottom:4px;}'
+    + H + ' .gx-box hr{border:0;border-top:1px solid rgba(60,40,0,.25);margin:7px 8px;}'
+    + H + ' #gxLow .gx-box .gx-b b{font-size:calc(17px * var(--fs,1));font-weight:700;}'
+    + H + ' #gxGrams{margin-top:10px;font-weight:700;font-size:calc(14px * var(--fs,1));}';
+  document.head.appendChild(st);
+  function set(id, t){ document.getElementById(id).textContent = t; }
+  function fill(){
+    var all = goldPieces().filter(function(x){ return (!window._cgIco || x.ico === window._cgIco) && (!window._cgGrp || x.grp === window._cgGrp); });
+    var S = {now:0, buy:0}, J = {now:0, buy:0}, g = 0, g24 = 0;
+    all.forEach(function(x){
+      var t = cgUseOf(x) === 'jewel' ? J : S, b = cgInt(x.amount), gr = Number(x.grams) || 0, p = glSellPpg(x.karat);
+      t.buy += b; t.now += p > 0 ? cgInt(gr * p) : b; g += gr; g24 += gr * (Number(x.karat) || 0) / 24;
+    });
+    var now = S.now + J.now, buy = S.buy + J.buy, pl = now - buy, pill = document.getElementById('gxPill');
+    set('gxNow', fmt(now)); set('gxBuy', fmt(buy));
+    set('gxSNow', fmt(S.now)); set('gxSBuy', fmt(S.buy)); set('gxJNow', fmt(J.now)); set('gxJBuy', fmt(J.buy));
+    pill.style.display = (glBase24() > 0 && buy > 0) ? '' : 'none';
+    pill.className = pl < 0 ? 'neg' : '';
+    pill.textContent = (pl < 0 ? '📉 خسارة ' : '📈 مكسب ') + fmt(Math.abs(pl)) + ' جنيه (' + (buy > 0 ? Math.round(Math.abs(pl) / buy * 1000) / 10 : 0) + '%)';
+    set('gxGrams', 'الذهب: ' + fmt(cgRound(g)) + ' جم (يعادل ' + fmt(cgRound(g24)) + ' جم عيار 24)');
+  }
+  var rc = window.renderCapGold;
+  window.renderCapGold = function(){ var r = rc.apply(this, arguments); try{ fill(); }catch(e){ console.error(e); } return r; };
+  try{ fill(); }catch(e){ console.error(e); }
+})();
