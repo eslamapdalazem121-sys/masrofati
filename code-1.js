@@ -727,6 +727,7 @@ function saveNewYear(){
 }
 function save(){
   try{ _mvCache = null; }catch(e){}
+  try{ zpNormPays(); }catch(e){}
   try{ bankPiasterMigrate(); }catch(e){}
   try{ capSnapLive(); }catch(e){}
   try{ autoIncSync(); }catch(e){}
@@ -1270,12 +1271,12 @@ function zkYearStatus(y, zm){
 function zkPlan(){
   try{
     const i = zkDueInfo(); if(!i || i.state === 'unset' || !i.next) return null;
+    if(zpNormPays()) save();
     const now = new Date(), y = now.getFullYear(), m = now.getMonth();
     // 8608: نفس سياسة ٢٠٢٦ — الأقساط على الزكاة اللي استحقت لحد ما تتسدّد (حتى بعد ما السنة تتغيّر)، وأي صرف في السنة الجديدة بيتحسب عليها الأول
-    const dy = i.due ? i.due.getFullYear() : y, paidY = zmPaidFor(y);
-    const oldLeft = dy < y ? Math.max(0, zpDueTotal(dy) - zmPaidFor(dy)) : 0;
-    let left = oldLeft - paidY;
-    if(left <= 0.5) left = zpDueTotal(y) - (paidY - Math.min(paidY, oldLeft));
+    const dy = i.due ? i.due.getFullYear() : y;
+    let left = dy < y ? zpDueTotal(dy) - zmPaidFor(dy) : 0;
+    if(left <= 0.5) left = zpDueTotal(y) - zmPaidFor(y);
     let paidNow = 0; try{ paidNow = zkSum(zkGetAt(y, m).payments); }catch(e){}
     if(left <= 0.5 && paidNow <= 0) return null;
     const end = i.winEnd, next = i.next;
@@ -1354,12 +1355,31 @@ function zfNormAdds(){
   }catch(e){ console.error(e); }
 }
 function zmAvailFor(y){ return zmAddedFor(y) - zmPaidFor(y); }
-function zmPaidFor(y){
-  const yr = data.zakat && data.zakat[String(y)];
-  if(!yr || typeof yr !== 'object') return 0;
-  const sum = a => Array.isArray(a) ? a.reduce((t,x)=> t + (Number(x.amount) || 0), 0) : 0;
-  if('payments' in yr) return sum(yr.payments); // بيانات قديمة على مستوى السنة
-  return Object.keys(yr).reduce((t,m)=> t + (yr[m] && typeof yr[m] === 'object' ? sum(yr[m].payments) : 0), 0);
+function zmPaidFor(y){ return zpYearPays(y).reduce(function(s, x){ return s + (Number(x.p.amount) || 0); }, 0); }
+/* 8609: أي زكاة تتصرف في السنة الحالية بتتحسب على زكاة السنة اللي فاتت لحد ما تتسدّد (p.zy = سنة الزكاة) */
+var _zpNorming = false;
+function zpNormPays(){
+  if(_zpNorming) return false;
+  _zpNorming = true;
+  try{
+    const ry = new Date().getFullYear(), py = ry - 1, yr = data.zakat && data.zakat[String(ry)];
+    if(!yr || typeof yr !== 'object' || 'payments' in yr || 'total' in yr) return false;
+    const un = [], zyOf = {};
+    Object.keys(yr).forEach(function(mk){ const mo = yr[mk]; if(!mo || typeof mo !== 'object') return;
+      (Array.isArray(mo.adds) ? mo.adds : []).forEach(function(a){ if(a && a.zy !== undefined) zyOf[a.id + 'p'] = Number(a.zy); });
+      (Array.isArray(mo.payments) ? mo.payments : []).forEach(function(p){ if(p && p.zy === undefined) un.push(p); }); });
+    if(!un.length) return false;
+    un.sort(function(a, b){ return String(a.date || '').localeCompare(String(b.date || '')); });
+    const due = zpDueTotal(py); let paid = zmPaidFor(py) ;
+    un.forEach(function(p){
+      if(zyOf[p.id] !== undefined) p.zy = zyOf[p.id];
+      else if(paid < due - 0.5) p.zy = py;
+      else p.zy = ry;
+      if(p.zy === py) paid += Number(p.amount) || 0;
+    });
+    return true;
+  }catch(e){ console.error(e); return false; }
+  finally{ _zpNorming = false; }
 }
 function toggleZMCards(){ document.getElementById('yrZM').classList.toggle('open'); }
 function openZM(){
@@ -4669,7 +4689,7 @@ function cmoApply(x, amt, note, dateStr, keepId, stlArg, stgArg){
   }
   if(_cmoDest === 'zakat' && _cmoZkYear){   // سداد زكاة سنة ماضية من رأس المال الحالي
     const zy = Number(_cmoZkYear), nm = label + ' · سداد من رأس مال ' + t.y, z = zkGetAt(zy, t.m);
-    z.adds.push({id: id, name: nm, amount: amt, date: date, zy: zy}); z.payments.push({id: id + 'p', amount: amt, note: nm, date: date});
+    z.adds.push({id: id, name: nm, amount: amt, date: date, zy: zy}); z.payments.push({id: id + 'p', amount: amt, note: nm, date: date, zy: zy});
     rec.zkY = zy; rec.zkM = t.m; rec.zy = zy; rec.zm = t.m;
   }
   else if(_cmoDest === 'zakat'){ const z = zkGetAt(t.y, t.m); z.adds.push({id: id, name: label, amount: amt, date: date}); rec.zy = t.y; rec.zm = t.m; }
@@ -6251,11 +6271,12 @@ function addZakatItem(){
 // ===== صفحة إجمالي منصرف الزكاة: صرف (جهة + قيمة + تاريخ) بيتخصم من زكاة المال =====
 function zkGetAt(y, m){ const sy = currentYear, sm = currentMonth; currentYear = y; currentMonth = m; try{ return zkGet(); } finally{ currentYear = sy; currentMonth = sm; } }
 function zpYearPays(y){
-  const out = [], k = String(y);
-  if(!data.zakat || typeof data.zakat[k] !== 'object' || !data.zakat[k]) return out;
-  if('payments' in data.zakat[k] || 'total' in data.zakat[k]) zkGetAt(y, 0);   // تحويل البيانات القديمة لمستوى الشهر
-  const yr = data.zakat[k];
-  Object.keys(yr).forEach(function(mk){ const mo = yr[mk]; if(mo && typeof mo === 'object' && Array.isArray(mo.payments)) mo.payments.forEach(function(p){ out.push({p: p, m: Number(mk), bucket: mo}); }); });
+  const out = [], z = data.zakat; y = Number(y); if(!z || typeof z !== 'object') return out;
+  Object.keys(z).forEach(function(k){
+    if(!z[k] || typeof z[k] !== 'object') return;
+    if('payments' in z[k] || 'total' in z[k]) zkGetAt(Number(k), 0);   // تحويل البيانات القديمة لمستوى الشهر
+    Object.keys(z[k]).forEach(function(mk){ const mo = z[k][mk]; if(mo && typeof mo === 'object' && Array.isArray(mo.payments)) mo.payments.forEach(function(p){ if((p.zy !== undefined ? Number(p.zy) : Number(k)) === y) out.push({p: p, m: Number(mk), bucket: mo}); }); });
+  });
   out.sort(function(a, b){ return String(b.p.date || '').localeCompare(String(a.p.date || '')) || (b.m - a.m); });
   return out;
 }
@@ -6382,7 +6403,7 @@ function zpAdd(){
   if(!(dy > 2000) || !(dm >= 0 && dm <= 11)){ showToast('التاريخ مش صح', false); return; }
   const doAdd = function(){
     const lf0 = zkLeftFor(zy);
-    zkGetAt(zy, zpMonthFor(date, zy)).payments.push({id: uid(), amount: amt, note: dest, date: date});
+    zkGetAt(dy, dm).payments.push({id: uid(), amount: amt, note: dest, date: date, zy: zy});
     document.getElementById('zpDest').value = ''; document.getElementById('zpAmt').value = ''; document.getElementById('zpDate').value = dateToInputValue(Date.now());
     zpAfter(); showToast('تم الصرف وخصمه من الرصيد المتاح لزكاة ' + toArabicDigits(zy) + ' ✅', true);
     zkDoneCheck(zy, lf0);
@@ -6397,9 +6418,10 @@ function zpEdit(x){
     const lf0 = zkLeftFor(_zpYear || currentYear);
     p.note = n || p.note || 'دفعة زكاة'; p.amount = a; p.edAt = Date.now();
     if(dt){
-      const nd = dateToInputValue(dt), zy = _zpYear || currentYear, nm = zpMonthFor(nd, zy);
+      const nd = dateToInputValue(dt), zy = _zpYear || currentYear, ny = Number(nd.slice(0, 4)), nm = Number(nd.slice(5, 7)) - 1;
+      p.zy = zy;
       p.date = nd;
-      if(nm !== x.m){ x.bucket.payments = x.bucket.payments.filter(function(q){ return q.id !== p.id; }); zkGetAt(zy, nm).payments.push(p); }
+      const to = zkGetAt(ny, nm); if(to.payments !== x.bucket.payments){ x.bucket.payments = x.bucket.payments.filter(function(q){ return q.id !== p.id; }); to.payments.push(p); }
     }
     zpAfter();
     zkDoneCheck(_zpYear || currentYear, lf0);
