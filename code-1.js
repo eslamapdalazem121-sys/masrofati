@@ -6622,21 +6622,24 @@ function renderMonths(){
   const isThisYear = currentYear === now.getFullYear();
   MONTHS.forEach((name,i)=>{
     const exp = monthExpenses(i);
-    const bal = totalIncome(data[currentYear][i]) - exp;
+    const bal = Math.round((totalIncome(data[currentYear][i]) - exp) * 100) / 100 || 0;   // 8611: كسور الحساب ما تطلّعش «عجز 0»
     const div = document.createElement('div');
     div.className = 'month-card pm' + i + (isThisYear && i===now.getMonth() ? ' current' : '');
     div.onclick = ()=> openMonth(i);
     const balHtml = bal>=0
       ? `<div class="bal pos">${fmt(bal)}</div>`
       : `<div class="bal neg"><span class="deficit-tag">عجز</span>${fmt(Math.abs(bal))}</div>`;
-    div.innerHTML = `<b>${name}</b><div class="exp">مصروفات: ${fmt(exp)}</div>${balHtml}`;
+    // 8610: المتبقي أو العجز من الدخل العام الشهري جوه بطاقة الشهر
+    const gr = Math.round((giMonthTotal(i) - giMonthOut(i)) * 100) / 100;
+    const giHtml = `<div class="mc-gi${gr < 0 ? ' neg' : ''}"><small>الدخل العام</small><small>${gr < 0 ? 'عجز' : 'المتبقي'}</small><strong>${fmt(Math.abs(gr))}</strong></div>`;
+    div.innerHTML = `<b>${name}</b><div class="exp">مصروفات: ${fmt(exp)}</div>${balHtml}${giHtml}`;
     div.style.setProperty('--i', i);
     wrap.appendChild(div);
   });
   populateYearSelect();
   let hhAll = 0, expAll = 0, genAll = 0, genOutAll = 0;
   MONTHS.forEach((_, i)=>{ hhAll += totalIncome(data[currentYear][i]); expAll += monthExpenses(i); genAll += giMonthTotal(i); genOutAll += giMonthOut(i); });
-  const yrRem = genAll - genOutAll; // الدخل العام السنوي − إجمالي المنصرف العام
+  const yrRem = Math.round((genAll - genOutAll) * 100) / 100 || 0; // الدخل العام السنوي − إجمالي المنصرف العام
   setNumAnimated(document.getElementById('grandTotal'), genOutAll);
   const yg = document.getElementById('yrGIAmt'); if(yg) yg.textContent = fmt(genAll);
   const rs = document.getElementById('deficitHeaderStat'), yrBad = yrRem < 0;
