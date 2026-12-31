@@ -1271,8 +1271,11 @@ function zkPlan(){
   try{
     const i = zkDueInfo(); if(!i || i.state === 'unset' || !i.next) return null;
     const now = new Date(), y = now.getFullYear(), m = now.getMonth();
-    let left = zpDueTotal(y) - zmPaidFor(y);
-    const pyL = zpDueTotal(y - 1) - zmPaidFor(y - 1); if(pyL > 0.5 && left <= 0.5) left = pyL;   // زكاة سنة فاتت لسه فيها متبقي
+    // 8608: نفس سياسة ٢٠٢٦ — الأقساط على الزكاة اللي استحقت لحد ما تتسدّد (حتى بعد ما السنة تتغيّر)، وأي صرف في السنة الجديدة بيتحسب عليها الأول
+    const dy = i.due ? i.due.getFullYear() : y, paidY = zmPaidFor(y);
+    const oldLeft = dy < y ? Math.max(0, zpDueTotal(dy) - zmPaidFor(dy)) : 0;
+    let left = oldLeft - paidY;
+    if(left <= 0.5) left = zpDueTotal(y) - (paidY - Math.min(paidY, oldLeft));
     let paidNow = 0; try{ paidNow = zkSum(zkGetAt(y, m).payments); }catch(e){}
     if(left <= 0.5 && paidNow <= 0) return null;
     const end = i.winEnd, next = i.next;
