@@ -5888,15 +5888,21 @@ function giMeter(id, pct, color){
   el.style.width = Math.max(0, Math.min(100, pct)) + '%'; el.style.setProperty('--mc', color);
 }
 function giPctTxt(p){ return toArabicDigits(Math.round(p)) + '٪'; }
+/* 8612: معادلة واحدة لعجز/متبقي الدخل العام (صفحة الشهر وبطاقة الشهر): العجز = المنصرف الزيادة عن الدخل العام + المصروف المنزلي الزيادة عن اللي اتحوّل له منه */
+function giBalance(i){
+  const y = data.genIncome && data.genIncome[currentYear], r = y && typeof y === 'object' ? y[i] : null;
+  const inc = giMonthTotal(i), exp = giMonthOut(i), left = inc - exp;
+  let excess = 0;
+  try{ if(inc > 0 || exp > 0){ const out = r && Array.isArray(r.out) ? r.out : []; excess = Math.max(0, totalIncome(data[currentYear][i]) - giCnt(out.filter(x=> x.dest === 'income'))); } }catch(e){ excess = 0; }
+  const bad = (left < 0 && (inc > 0 || exp > 0)) || excess > 0.005;
+  return {left: left, excess: excess, bad: bad, def: Math.max(0, -left) + excess};
+}
 function renderGI(){
   const a = document.getElementById('giAmt'); if(!a || !data[currentYear] || currentMonth === null) return;
   if(!document.documentElement.style.getPropertyValue('--gi-b')) applySettings(_draftSettings || settings);
   const r = giRec(), inc = giCnt(r.src), exp = giCnt(r.out), left = inc - exp;
   // المصروف المنزلي لو أكتر من المنصرف من الدخل العام إلى المصروف المنزلي → الزيادة تتحسب عجز في بطاقة المتبقي/العجز
-  let giExcess = 0;
-  try{ if(inc > 0 || exp > 0){ giExcess = Math.max(0, totalIncome(data[currentYear][currentMonth]) - giCnt(r.out.filter(x=> x.dest === 'income'))); } }catch(e){ giExcess = 0; }
-  const bad = (left < 0 && (inc > 0 || exp > 0)) || giExcess > 0.005;
-  const defAmt = Math.max(0, -left) + giExcess;
+  const gb = giBalance(currentMonth), giExcess = gb.excess, bad = gb.bad, defAmt = gb.def;
   const uI = giUnc(r.src), uO = giUnc(r.out), uL = uI - uO;
   const setUnc = (id, txt, bad2)=>{ const e = document.getElementById(id); if(!e) return; e.textContent = txt; e.style.display = txt ? 'inline-block' : 'none'; e.classList.toggle('bad', !!bad2); };
   setUnc('giUncInc', uI > 0 ? '🚫 غير محسوب: ' + fmt(uI) : '');
@@ -6630,7 +6636,7 @@ function renderMonths(){
       ? `<div class="bal pos">${fmt(bal)}</div>`
       : `<div class="bal neg"><span class="deficit-tag">عجز</span>${fmt(Math.abs(bal))}</div>`;
     // 8610: المتبقي أو العجز من الدخل العام الشهري جوه بطاقة الشهر
-    const gr = Math.round((giMonthTotal(i) - giMonthOut(i)) * 100) / 100;
+    const gb = giBalance(i), gr = Math.round((gb.bad ? -gb.def : gb.left) * 100) / 100 || 0;
     const giHtml = `<div class="mc-gi${gr < 0 ? ' neg' : ''}"><small>الدخل العام</small><small>${gr < 0 ? 'عجز' : 'المتبقي'}</small><strong>${fmt(Math.abs(gr))}</strong></div>`;
     div.innerHTML = `<b>${name}</b><div class="exp">مصروفات: ${fmt(exp)}</div>${balHtml}${giHtml}`;
     div.style.setProperty('--i', i);
