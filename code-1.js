@@ -4532,12 +4532,11 @@ function cmoAvailOf(kind, x){
 }
 function cmoEditItemId(){ if(!_cmoEditId) return ''; const o = (data.moneyOut || []).find(r=> r.id === _cmoEditId); return o ? o.itemId : ''; }
 function cmoItems(kind){ return capRaw().filter(x=> capCatOf(x) === 'money' && (kind === 'bank' ? (x.isCert !== true || x.id === cmoEditItemId()) : true) && (kind === 'int' ? (capSubOf(x) === 'bank' && (bankMonthly(x) > 0 || (bankAnnualPay(x) && Number(x.rate) > 0) || (Array.isArray(x.chg) && x.chg.length > 0))) : capSubOf(x) === kind)); }
-function openCmOut(){ _cmoEditId = null; _cmoSub = 'home'; _cmoGrp = ''; try{ document.getElementById('cmoSettle').value = ''; document.getElementById('cmoSettle2').value = ''; }catch(e){} document.getElementById('cmoDate').value = cmoToday(); _cmoKind = 'all'; _cmoDest = 'income'; _cmoZkYear = ''; document.getElementById('cmoAmt').value = ''; document.getElementById('cmoNote').value = ''; cmoRender(); applyCmoOrder(); document.getElementById('cmOutOverlay').classList.add('open'); }
+var _cmoLockId = null, _xfLockId = null;
+function openCmOut(){ _cmoLockId = null; _cmoEditId = null; _cmoSub = 'home'; _cmoGrp = ''; try{ document.getElementById('cmoSettle').value = ''; document.getElementById('cmoSettle2').value = ''; }catch(e){} document.getElementById('cmoDate').value = cmoToday(); _cmoKind = 'all'; _cmoDest = 'income'; _cmoZkYear = ''; document.getElementById('cmoAmt').value = ''; document.getElementById('cmoNote').value = ''; cmoRender(); applyCmoOrder(); document.getElementById('cmOutOverlay').classList.add('open'); }
 function openCmOutFrom(x){
   if(capIsPast()){ showToast('سنة ' + toArabicDigits(currentYear) + ' للرجوع فقط 🔒', false); return; }
-  openCmOut();
-  const sel = document.getElementById('cmoItem'), o = [...sel.options].find(function(p){ return p.value === String(x.id) || p.value.split('|')[1] === String(x.id); });
-  if(o){ sel.value = o.value; cmoAvail(); }
+  openCmOut(); _cmoLockId = String(x.id); document.getElementById('cmoItem').value = ''; cmoRender();
 }
 function closeCmOut(){ _cmoEditId = null; document.getElementById('cmOutOverlay').classList.remove('open'); }
 function cmoSetKind(k){ if(_cmoEditId){ showToast('النوع مينفعش يتغيّر وإنت بتعدّل — احذف الصرف واعمله من جديد', false); return; } _cmoKind = k; cmoRender(); }
@@ -4647,6 +4646,10 @@ function cmoRender(){
       sel.appendChild(o);
     }); }
   if(keepSel && [...sel.options].some(o=> o.value === keepSel)) sel.value = keepSel;
+  // 8616: الصرف من بطاقة حساب = من الحساب ده بس
+  if(_cmoEditId) _cmoLockId = null;
+  if(_cmoLockId) [...sel.options].forEach(o=>{ if(o.value !== _cmoLockId && o.value.split('|')[1] !== _cmoLockId) o.remove(); });
+  sel.disabled = !!_cmoLockId && sel.options.length < 2; document.getElementById('cmoKinds').style.display = _cmoLockId ? 'none' : '';
   cmoAvail(); cmoTotals(); cmoLog(); cmoZkRender(); cmoGenRender();
   { const bar = document.getElementById('cmoEditBar'), bt = document.getElementById('cmoSaveBtn'); if(bar) bar.style.display = _cmoEditId ? '' : 'none'; if(bt) bt.textContent = _cmoEditId ? '💾 حفظ التعديل' : '💸 صرف'; }
 }
@@ -4790,7 +4793,7 @@ function xfTitle(x){ const k = xfKind(x); return (k === 'cash' ? '💵 ' : (k ==
 function xfFillSel(sel, keep){
   sel.innerHTML = '';
   [['cash', '💵 نقدي'], ['acc', '🏦 حسابات أساسية'], ['sub', '🗂 حسابات فرعية']].forEach(function(g){
-    const its = xfItems().filter(function(x){ return xfKind(x) === g[0]; }); if(!its.length) return;
+    const its = xfItems().filter(function(x){ return xfKind(x) === g[0] && !(_xfLockId && (sel.id === 'xfFrom' ? String(x.id) !== _xfLockId : String(x.id) === _xfLockId)); }); if(!its.length) return;
     const og = document.createElement('optgroup'); og.label = g[1];
     its.forEach(function(x){ const o = document.createElement('option'); o.value = x.id; o.textContent = x.name + ' — ' + fmt(Number(x.amount) || 0); og.appendChild(o); });
     sel.appendChild(og);
@@ -4817,6 +4820,7 @@ function xfPrev(){
 function xfSwap(){ const f = document.getElementById('xfFrom'), t = document.getElementById('xfTo'), a = f.value, b = t.value; f.value = b; t.value = a; xfPrev(); }
 function xfAll(){ const a = xfGet(document.getElementById('xfFrom').value); if(!a) return; document.getElementById('xfAmt').value = Number(a.amount) || 0; xfPrev(); }
 function openXfer(){
+  _xfLockId = null; xfLockUI();
   if(capIsPast()){ showToast('سنة ' + toArabicDigits(currentYear) + ' للرجوع فقط 🔒 — التحويل من السنة الحالية', false); return; }
   xfFillSel(document.getElementById('xfFrom'), ''); xfFillSel(document.getElementById('xfTo'), '');
   const f = document.getElementById('xfFrom'), t = document.getElementById('xfTo');
@@ -4825,8 +4829,12 @@ function openXfer(){
   document.getElementById('xfAmt').value = ''; document.getElementById('xfNote').value = ''; document.getElementById('xfDate').value = dateToInputValue(Date.now());
   xfPrev(); xfLog(); document.getElementById('xfOverlay').classList.add('open');
 }
+function xfLockUI(){   // 8616: التحويل من بطاقة حساب = «من» ثابت على الحساب ده
+  document.getElementById('xfFrom').disabled = !!_xfLockId; const s = document.querySelector('#xfOverlay .xf-swap'); if(s) s.style.display = _xfLockId ? 'none' : '';
+}
 function openXferFrom(x){
   openXfer(); if(!document.getElementById('xfOverlay').classList.contains('open')) return;
+  _xfLockId = String(x.id); xfLockUI(); xfFillSel(document.getElementById('xfFrom'), x.id); xfFillSel(document.getElementById('xfTo'), document.getElementById('xfTo').value);
   const f = document.getElementById('xfFrom'), to = document.getElementById('xfTo'); f.value = x.id;
   if(to.value === f.value){ const o = [...to.options].find(function(p){ return p.value && p.value !== f.value; }); if(o) to.value = o.value; }
   xfPrev();
