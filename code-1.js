@@ -4417,6 +4417,8 @@ function renderCmAddLog(){
   const box = document.getElementById('cmAddLog'); if(!box) return;
   const arr = cmSrcList().filter(x=> capCatOf(x) === 'money' && (!_cmFilter || capSubOf(x) === _cmFilter)).map(x=> ({x: x, d: x.date ? dateToInputValue(x.date) : '', a: cmAddedAmt(x)}));
   { const src = cmSrcList(); (data.moneyDeposits || []).forEach(function(r){ const x = src.find(function(z){ return z && z.id === r.to; }); if(x && (!_cmFilter || capSubOf(x) === _cmFilter) && String(r.date).slice(0, 4) === String(currentYear)) arr.push({x: x, d: r.date, a: Number(r.amount) || 0, dep: r}); }); }
+  // 8613: سجل الإضافة لكل سنة لوحدها — سنة جديدة = سجل جديد (اللي من غير تاريخ يفضل في سجل ٢٠٢٦ وما قبلها)
+  for(let k = arr.length - 1; k >= 0; k--){ const yy = String(arr[k].d).slice(0, 4); if(yy ? yy !== String(currentYear) : currentYear > 2026) arr.splice(k, 1); }
   arr.sort((p, q)=> String(q.d).localeCompare(String(p.d)));
   const tot = cgRound(arr.reduce((t, o)=> t + o.a, 0));
   box.innerHTML = '';
