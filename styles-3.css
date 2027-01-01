@@ -399,3 +399,19 @@ body.focus-mode .fm-n{user-select:none; -webkit-user-select:none;}
 .month-card .mc-gi strong{display:block; font-size:calc(17px * var(--fs,1)); font-weight:800;}
 .month-card .mc-gi.neg{color:#c62828; background:rgba(255,236,236,.92); border-color:rgba(198,40,40,.3);}
 :root[data-theme="dark"] .month-card .mc-gi{background:rgba(255,255,255,.92);}
+
+/* 8615: ٣ بطاقات الحساب + إصلاح زرار «إغلاق» (كتابة غامقة على خلفية فاتحة) */
+.mc-3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 0;}
+.mc-3 .mc-a{display:flex; flex-direction:column; align-items:center; gap:4px; padding:11px 2px; border:0; border-radius:16px; cursor:pointer; font:800 calc(15px * var(--fs,1)) inherit; font-family:inherit; box-shadow:0 4px 0 rgba(0,0,0,.28);}
+.mc-3 .mc-a i{font-style:normal; font-size:calc(20px * var(--fs,1));}
+.mc-3 .mc-a span{color:#fff !important; text-shadow:none !important;}
+.mc-3 .dep{background:#08724a;} .mc-3 .out{background:#b3261e;} .mc-3 .xf{background:#1d4fc4;}
+.mc-3 .mc-a:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.28);}
+#depOverlay .btn-cancel, #xfOverlay .btn-cancel, #cmOutOverlay .btn-cancel{color:#1b2432 !important; text-shadow:none !important;}
+/* 8615: كلام باهت اتوضّح */
+#capMoneyOverlay button.active, #giOutOverlay button.active, .acc-save, #xfOverlay .btn-save, .inc-add, .set-save-btn, #gdIcoOverlay .btn-save{background:#08724a !important; color:#fff !important; text-shadow:none !important;}
+#capGrpOverlay .btn-cancel{background:#fff !important; color:#b3261e !important; text-shadow:none !important;}
+#gdPrOverlay button > span{color:#1b2432 !important; text-shadow:none !important;}
+#capCertOverlay label[style]{color:var(--text) !important;}
+#capCertOverlay label, #capCertOverlay label *{color:var(--text) !important;}
+html body #gdIcoOverlay .modal-box button.btn-save{background:#08724a !important; color:#fff !important;}

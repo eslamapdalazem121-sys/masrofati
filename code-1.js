@@ -3519,7 +3519,12 @@ function mcCard(x, o){
   if(o.acts){
     const acts = d.querySelectorAll('.mc-acts button');
     acts[0].onclick = ()=> cmEditItem(x);
-    if(capSubOf(x) === 'bank' && x.isCert !== true && !cmPastView()){ const bal = d.querySelector('.mc-bal'); if(bal){ const db = document.createElement('button'); db.type = 'button'; db.className = 'mc-dep'; db.innerHTML = '<span class="mc-dep-ic">＋</span><span>إيداع</span>'; db.setAttribute('aria-label', 'إيداع في الحساب'); db.onclick = function(e){ e.stopPropagation(); openDeposit(x); }; bal.parentNode.insertBefore(db, bal.nextSibling); } }
+    if(capSubOf(x) === 'bank' && x.isCert !== true && !cmPastView()){ const bal = d.querySelector('.mc-bal'); if(bal){   // 8615: إيداع / صرف / تحويل — ٣ بطاقات جنب بعض
+      const row = document.createElement('div'); row.className = 'mc-3';
+      [['dep', '➕', 'إيداع', openDeposit], ['out', '💸', 'صرف', openCmOutFrom], ['xf', '🔁', 'تحويل', openXferFrom]].forEach(function(q){
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mc-a ' + q[0]; btn.innerHTML = '<i>' + q[1] + '</i><span>' + q[2] + '</span>';
+        btn.onclick = function(e){ e.stopPropagation(); q[3](x); }; row.appendChild(btn); });
+      bal.parentNode.insertBefore(row, bal.nextSibling); } }
     acts[2].textContent = capZkIn(x) ? '🕌' : '🚫'; acts[2].title = capZkIn(x) ? 'داخل في الزكاة — دوس لاستبعاده' : 'مستبعد من الزكاة — دوس لإدخاله'; acts[2].onclick = ()=> capItemZkToggle(x.id);
     if(!capZkIn(x)) acts[2].style.opacity = '.75';
     acts[1].onclick = ()=> openConfirm('حذف البند', 'هل تريد حذف "' + x.name + '"؟', ()=>{ capDel(x.id); if(_cmEditId === x.id) cmReset(); renderCapMoney(); });
@@ -4528,6 +4533,12 @@ function cmoAvailOf(kind, x){
 function cmoEditItemId(){ if(!_cmoEditId) return ''; const o = (data.moneyOut || []).find(r=> r.id === _cmoEditId); return o ? o.itemId : ''; }
 function cmoItems(kind){ return capRaw().filter(x=> capCatOf(x) === 'money' && (kind === 'bank' ? (x.isCert !== true || x.id === cmoEditItemId()) : true) && (kind === 'int' ? (capSubOf(x) === 'bank' && (bankMonthly(x) > 0 || (bankAnnualPay(x) && Number(x.rate) > 0) || (Array.isArray(x.chg) && x.chg.length > 0))) : capSubOf(x) === kind)); }
 function openCmOut(){ _cmoEditId = null; _cmoSub = 'home'; _cmoGrp = ''; try{ document.getElementById('cmoSettle').value = ''; document.getElementById('cmoSettle2').value = ''; }catch(e){} document.getElementById('cmoDate').value = cmoToday(); _cmoKind = 'all'; _cmoDest = 'income'; _cmoZkYear = ''; document.getElementById('cmoAmt').value = ''; document.getElementById('cmoNote').value = ''; cmoRender(); applyCmoOrder(); document.getElementById('cmOutOverlay').classList.add('open'); }
+function openCmOutFrom(x){
+  if(capIsPast()){ showToast('سنة ' + toArabicDigits(currentYear) + ' للرجوع فقط 🔒', false); return; }
+  openCmOut();
+  const sel = document.getElementById('cmoItem'), o = [...sel.options].find(function(p){ return p.value === String(x.id) || p.value.split('|')[1] === String(x.id); });
+  if(o){ sel.value = o.value; cmoAvail(); }
+}
 function closeCmOut(){ _cmoEditId = null; document.getElementById('cmOutOverlay').classList.remove('open'); }
 function cmoSetKind(k){ if(_cmoEditId){ showToast('النوع مينفعش يتغيّر وإنت بتعدّل — احذف الصرف واعمله من جديد', false); return; } _cmoKind = k; cmoRender(); }
 function cmoSetDest(d){ _cmoDest = d; if(d !== 'zakat') _cmoZkYear = ''; cmoZkRender(); [...document.querySelectorAll('#cmoDest button')].forEach(b=> b.classList.toggle('active', b.dataset.id === _cmoDest)); cmoGenRender(); }
@@ -4813,6 +4824,12 @@ function openXfer(){
   const other = xfItems().filter(function(x){ return x.id !== f.value; })[0]; if(other) t.value = other.id;
   document.getElementById('xfAmt').value = ''; document.getElementById('xfNote').value = ''; document.getElementById('xfDate').value = dateToInputValue(Date.now());
   xfPrev(); xfLog(); document.getElementById('xfOverlay').classList.add('open');
+}
+function openXferFrom(x){
+  openXfer(); if(!document.getElementById('xfOverlay').classList.contains('open')) return;
+  const f = document.getElementById('xfFrom'), to = document.getElementById('xfTo'); f.value = x.id;
+  if(to.value === f.value){ const o = [...to.options].find(function(p){ return p.value && p.value !== f.value; }); if(o) to.value = o.value; }
+  xfPrev();
 }
 function closeXfer(){ document.getElementById('xfOverlay').classList.remove('open'); }
 function xfLog(){
